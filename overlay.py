@@ -485,6 +485,7 @@ class Dados:
                     "seg_char": None, "pendentes": []}
         self.classe = {}                  # personagem -> classe ou ascensão (do "is now level")
         self.vistos = set()               # todos os personagens que apareceram no log
+        self.visitados = {}               # personagem -> zonas da campanha por onde já passou
         self.recarregar()
 
     # ---- arquivos
@@ -658,6 +659,14 @@ class Dados:
                 return ("atras", z, it)
         return None
 
+    def destino(self, z_cidade):
+        """Na cidade: próxima zona da rota do ato depois da mais avançada já visitada."""
+        rota = [z for z in self.zonas_do_ato(z_cidade["ato"]) if not z.get("cidade")]
+        vis = self.visitados.get(self.atual or SEM_NOME, set())
+        feitos = [i for i, z in enumerate(rota) if norm(z["zona"]) in vis]
+        inicio = max(feitos) + 1 if feitos else 0
+        return rota[inicio] if inicio < len(rota) else None
+
     def contagem_ato(self, ato):
         total = feitos = 0
         for z in self.zonas_do_ato(ato):
@@ -683,6 +692,8 @@ class Dados:
             c["zona"] = self.resolver(ev[1], c.get("area_id"))
             z = self.zona(c["zona"])
             if z:
+                quem = c["seg_char"] or self.atual or SEM_NOME
+                self.visitados.setdefault(quem, set()).add(norm(z["zona"]))
                 c["ato"] = z["ato"]
                 c["n"] += 1
                 c["visitas"][norm(z["zona"])] = c["n"]
@@ -1040,7 +1051,34 @@ def rodar():
                 corpo, larg, bg)
         return ("✔ " if feito else "☐ ") + it["texto"]
 
-    def objetivo(z):
+    def texto_rico(pai, texto, cor, fnt, cor_nome=COR_OURO):
+        """Texto com quebra de linha em que {Nomes} (bosses, itens, NPCs, zonas) mudam de cor."""
+        t = tk.Text(pai, wrap="word", bd=0, highlightthickness=0, bg=COR_FUNDO, fg=cor, font=fnt,
+                    width=1, height=1, padx=0, pady=0, cursor="arrow", takefocus=0,
+                    exportselection=0, selectbackground=COR_FUNDO, inactiveselectbackground=COR_FUNDO,
+                    selectforeground=cor)
+        t.tag_configure("nome", foreground=cor_nome)
+        for parte in re.split(r"(\{[^{}]*\})", texto):
+            if parte.startswith("{") and parte.endswith("}"):
+                t.insert("end", parte[1:-1], "nome")
+            elif parte:
+                t.insert("end", parte)
+        t.configure(state="disabled")
+        t.pack(side="left", fill="x", expand=True)
+        ligar(t)
+
+        def ajustar():
+            try:
+                t.update_idletasks()
+                n = t.count("1.0", "end-1c", "displaylines")
+                n = n[0] if isinstance(n, (tuple, list)) else n
+                t.configure(height=max(1, int(n or 1)))
+            except tk.TclError:
+                pass
+        root.after(1, ajustar)
+        return t
+
+    def objetivo(z, texto=None, sub=None):
         """Objetivo principal da zona, logo abaixo do título."""
         f = quadro(pady=(e(4), 0))
         k = escala
@@ -1049,8 +1087,18 @@ def rodar():
         ligar(c)
         c.create_polygon(7 * k, 3 * k, 12 * k, 9 * k, 7 * k, 15 * k, 2 * k, 9 * k, fill=COR_ACENTO_TXT,
                          outline="")
-        texto = z["objetivo"] + ("  (?)" if z.get("objetivo_conferir") else "")
-        lbl(texto, COR_OBJETIVO, fonte("texto", 14), f, W - e(20), lado="left", padx=(e(6), 0))
+        texto = (texto or z["objetivo"]) + ("  (?)" if z.get("objetivo_conferir") and not sub else "")
+        tk.Frame(f, bg=COR_FUNDO, width=e(6)).pack(side="left")
+        corpo = tk.Frame(f, bg=COR_FUNDO)
+        corpo.pack(side="left", fill="x", expand=True)
+        ligar(corpo)
+        linha1 = tk.Frame(corpo, bg=COR_FUNDO)
+        linha1.pack(fill="x")
+        texto_rico(linha1, texto, COR_OBJETIVO, fonte("texto", 14))
+        if sub:
+            linha2 = tk.Frame(corpo, bg=COR_FUNDO)
+            linha2.pack(fill="x")
+            texto_rico(linha2, sub, COR_SUB, fonte("texto", 12, "italic"), cor_nome="#c9a96e")
 
     def proximo_passo(zona, z):
         px = dados.proximo(zona)
@@ -1090,6 +1138,7 @@ def rodar():
         if est["aviso"] and time.time() < est["aviso_ate"]:
             lbl(est["aviso"], COR_OURO, fonte("texto", 12), pady=(0, 6))
 
+        tk.Frame(caixa, bg=COR_FUNDO, width=W, height=0).pack(anchor="w")
         zona = est["zona"]
         z = dados.zona(zona) if zona else None
         cab = quadro()
@@ -1134,13 +1183,20 @@ def rodar():
             obs.append(f"{romano(z['ato'])} · {titulo}" if z else titulo)
             if z and z.get("objetivo"):
                 objetivo(z)
-                obs.append("Objetivo: " + z["objetivo"])
+                obs.append("Objetivo: " + re.sub(r"[{}]", "", z["objetivo"]))
+            if z and z.get("cidade"):
+                prox = dados.destino(z)
+                if prox:
+                    objetivo(z, f"Ir para {{{prox['zona']}}}", prox.get("objetivo") or None)
+                    obs.append("Ir para: " + prox["zona"])
+                else:
+                    objetivo(z, "Rota do ato concluída: siga para o próximo ato")
             itens = dados.itens(zona)
             lista = quadro(pady=(e(8), 0))
             if not z:
                 lbl("Zona sem dados (nova?) — F4 para anotar o que tem aqui.", COR_OURO,
                     fonte("texto", 13), lista)
-            elif not itens:
+            elif not itens and not z.get("cidade"):
                 lbl("Sem recompensas garantidas nesta zona.", COR_SUB,
                     fonte("texto", 13, "italic"), lista)
             for it in itens:
