@@ -27,6 +27,14 @@ No jogo use **Tela cheia em janela** (Windowed Fullscreen).
 
 Cores: dourado = pontos de Weapon Set · verde = buff · azul-claro = resistência · verde-água = gema · azul = gema de suporte · laranja = item · rosa = escolha · `?` = conferir no jogo
 
+## Objetivo da zona
+Abaixo do nome de cada zona aparece o objetivo principal dela na campanha (ex.: Red Vale:
+"Ativar os 3 obeliscos de runa e matar The Rust King"), inclusive em zonas sem recompensa
+garantida. Fica no campo `objetivo` do `objetivos.json`.
+
+## Tamanho
+Ícone da bandeja → **Tamanho**: Normal (100%), Compacto (85%), Pequeno (75%, padrão) ou Mínimo (65%).
+
 ## Próximo passo
 Abaixo dos itens da zona aparece o próximo item pendente na ordem da campanha
 (`➜ Próximo: Freythorn — +30 Spirit`). Se algo ficou para trás no ato, aparece
