@@ -826,6 +826,10 @@ def rodar():
     carregar_fontes()
     root = tk.Tk()
     root.title(NOME_EXIBIDO)
+    try:                               # nosso ícone em vez da pena do Tk (inclui as janelinhas de nota)
+        root.iconbitmap(default=os.path.join(RECURSOS, "icone.ico"))
+    except tk.TclError:
+        pass
     root.withdraw()
 
     caminho = PREVIEW or cfg.get("client_txt")
@@ -894,7 +898,8 @@ def rodar():
 
     # ---- estilo da janela no Windows
     def hwnd():
-        return user32.GetParent(root.winfo_id())
+        # a janela de nível mais alto que o Windows enxerga (é ela que ganha botão na barra)
+        return user32.GetAncestor(root.winfo_id(), 2)          # GA_ROOT
 
     GWL_EXSTYLE = -20
     LAYERED, TRANSP, TOOLWIN, APPWIN, NOACTIVATE = 0x80000, 0x20, 0x80, 0x40000, 0x08000000
@@ -1267,8 +1272,7 @@ def rodar():
         elif nome == "reportar":
             reportar()
         elif nome == "escolher_char":
-            if dados.definir_atual(args[0]):
-                avisar(f"Personagem: {args[0]}")
+            dados.definir_atual(args[0])
             desenhar()
         elif nome == "autostart":
             iniciar_com_windows(not iniciar_com_windows())
@@ -1307,8 +1311,6 @@ def rodar():
         if ao_vivo and r:
             if r[0] == "auto":
                 avisar(f"✔ Concluído: {r[1][1]['texto']} ({r[1][0]['zona']})", 10)
-            elif r[0] == "troca":
-                avisar(f"Personagem: {r[1]}")
         return tipo in ("zona", "nivel", "recompensa", "personagem", "sessao")
 
     def processar_fila():
@@ -1322,8 +1324,6 @@ def rodar():
                         tratar(e, ao_vivo=False)
                     dados.fim_historico()
                     est["carregando"] = False
-                    if dados.atual:
-                        avisar(f"Personagem: {dados.atual}  ·  {len(dados.personagens())} no histórico", 6)
                     mudou = True
                 elif tipo in ("sessao", "area", "zona", "nivel", "personagem", "recompensa"):
                     mudou |= tratar(ev)
@@ -1379,10 +1379,19 @@ def rodar():
             manter_no_topo()
         root.after(250, laco_visibilidade)
 
+    def fora_da_barra():
+        """Janela de ferramenta: sem botão na barra de tarefas e fora do Alt+Tab."""
+        if not IS_WIN:
+            return
+        h = hwnd()
+        estilo = (user32.GetWindowLongW(h, GWL_EXSTYLE) | TOOLWIN) & ~APPWIN
+        user32.SetWindowLongW(h, GWL_EXSTYLE, estilo)
+        user32.ShowWindow(h, 0)        # SW_HIDE: o Windows só relê o estilo ao reexibir
+        user32.ShowWindow(h, 8)        # SW_SHOWNA: mostra sem roubar o foco do jogo
+
     root.update_idletasks()
     aplicar_estilo(True)
-    root.withdraw()                    # reaplica para tirar o botão da barra de tarefas
-    root.after(50, root.deiconify)
+    root.after(150, fora_da_barra)
     desenhar()
     processar_fila()
     laco_visibilidade()
@@ -1395,6 +1404,16 @@ def rodar():
             x, y = root.winfo_rootx(), root.winfo_rooty()
             ImageGrab.grab((x - 30, y - 30, x + root.winfo_width() + 30, y + root.winfo_height() + 30)
                            ).save(os.path.join(os.environ.get("CAMPAIGNCHECK_SHOTS", "."), nome))
+        def tela_toda():
+            from PIL import ImageGrab
+            ImageGrab.grab().save(os.path.join(os.environ.get("CAMPAIGNCHECK_SHOTS", "."), "0-tela.png"))
+            if IS_WIN:
+                h = hwnd()
+                with open(os.path.join(os.environ.get("CAMPAIGNCHECK_SHOTS", "."), "estilo.txt"), "w") as f:
+                    ex = user32.GetWindowLongW(h, GWL_EXSTYLE)
+                    f.write(f"hwnd={h} exstyle={ex:#x} toolwindow={bool(ex & TOOLWIN)} "
+                            f"appwindow={bool(ex & APPWIN)} transparente={bool(ex & TRANSP)}\n")
+        root.after(4500, tela_toda)
         root.after(5000, lambda: foto("1-zona.png"))
         root.after(5500, lambda: acao("modo_mover"))
         root.after(6500, lambda: foto("2-modo-mover.png"))
