@@ -1,5 +1,5 @@
 {
- "versao_dados": "Patch 0.5 (Atos 1-4 + Interlúdios). (?) = dado de guia antigo, conferir no jogo. No 1.0 entram os Atos 5 e 6.",
+ "versao_dados": "Patch 0.5 (Atos 1-4 + Interlúdios). (?) = conferir no jogo. No 1.0 entram os Atos 5 e 6.",
  "legenda_tipos": {
   "pontos": "Pontos de passiva (Weapon Set)",
   "buff": "Bônus permanente",
@@ -20,7 +20,8 @@
     {
      "tipo": "res",
      "texto": "+10% Resistência a Frio",
-     "como": "Matar Beira of the Rotten Pack"
+     "como": "Matar Beira of the Rotten Pack",
+     "detectar": "Cold Resistance"
     },
     {
      "tipo": "gema",
@@ -143,7 +144,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
-     "como": "Matar The Crowbell (dropa o livro)"
+     "como": "Matar The Crowbell (dropa o livro)",
+     "detectar": "Weapon Set Passive Skill Points"
     },
     {
      "tipo": "suporte",
@@ -166,7 +168,8 @@
     {
      "tipo": "buff",
      "texto": "+30 Spirit + Uncut Spirit Gem (nv 4)",
-     "como": "Matar The King in the Mists (Gembloom Skull) — fazer os 3 rituais antes"
+     "como": "Matar The King in the Mists (Gembloom Skull) — fazer os 3 rituais antes",
+     "detectar": "Spirit"
     }
    ]
   },
@@ -178,7 +181,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
-     "como": "Achar o Alaúde da Una (Una's Lute Box) e entregar à Una"
+     "como": "Achar o Alaúde da Una (Una's Lute Box) e entregar à Una",
+     "detectar": "Weapon Set Passive Skill Points"
     },
     {
      "tipo": "gema",
@@ -238,7 +242,8 @@
     {
      "tipo": "buff",
      "texto": "+20 Vida máxima",
-     "como": "Matar Candlemass, the Living Rite"
+     "como": "Matar Candlemass, the Living Rite",
+     "detectar": "Maximum Life"
     }
    ]
   },
@@ -365,7 +370,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
-     "como": "Matar Kabala, Constrictor Queen"
+     "como": "Matar Kabala, Constrictor Queen",
+     "detectar": "Weapon Set Passive Skill Points"
     },
     {
      "tipo": "gema",
@@ -446,7 +452,8 @@
     {
      "tipo": "buff",
      "texto": "+1 Slot de Charm",
-     "como": "Entregar as 2 relíquias (Kabala + Sun Clan) no altar"
+     "como": "Entregar as 2 relíquias (Kabala + Sun Clan) no altar",
+     "detectar": "Charm"
     },
     {
      "tipo": "item",
@@ -488,7 +495,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
-     "como": "Achar o corpo com a Final Letter e entregar ao Shambrin"
+     "como": "Achar o corpo com a Final Letter e entregar ao Shambrin",
+     "detectar": "Weapon Set Passive Skill Points"
     },
     {
      "tipo": "item",
@@ -526,7 +534,8 @@
     {
      "tipo": "res",
      "texto": "+10% Resistência a Raio",
-     "como": "Santuário das Sisters of Garukhan (fácil de perder!)"
+     "como": "Santuário das Sisters of Garukhan (fácil de perder!)",
+     "detectar": "Lightning Resistance"
     }
    ]
   },
@@ -559,7 +568,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
-     "como": "Matar Mighty Silverfist"
+     "como": "Matar Mighty Silverfist",
+     "detectar": "Weapon Set Passive Skill Points"
     },
     {
      "tipo": "item",
@@ -584,7 +594,8 @@
     {
      "tipo": "escolha",
      "texto": "+25% Stun Threshold OU +30% Ailment Threshold OU +25% Regen. de Mana",
-     "como": "Pegar o Venom Vial no corpo e entregar à Servi"
+     "como": "Pegar o Venom Vial no corpo e entregar à Servi",
+     "detectar": "Stun Threshold|Ailment Threshold|Mana Regeneration"
     }
    ]
   },
@@ -612,7 +623,8 @@
     {
      "tipo": "buff",
      "texto": "+30 Spirit + Uncut Spirit Gem",
-     "como": "Matar Ignagduk, the Bog Witch"
+     "como": "Matar Ignagduk, the Bog Witch",
+     "detectar": "Spirit"
     }
    ]
   },
@@ -647,7 +659,8 @@
     {
      "tipo": "res",
      "texto": "+10% Resistência a Fogo",
-     "como": "Matar Blackjaw, the Remnant (precisa de Lesser Soul Core p/ abrir)"
+     "como": "Matar Blackjaw, the Remnant (precisa de Lesser Soul Core p/ abrir)",
+     "detectar": "Fire Resistance"
     }
    ]
   },
@@ -732,7 +745,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
-     "como": "Oferecer o Sacrificial Heart no altar"
+     "como": "Oferecer o Sacrificial Heart no altar",
+     "detectar": "Weapon Set Passive Skill Points"
     }
    ]
   },
@@ -744,7 +758,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set (pós-Interlúdios)",
-     "como": "Voltar ao Hooded One depois dos 3 Interlúdios"
+     "como": "Voltar ao Hooded One depois dos 3 Interlúdios",
+     "detectar": "Weapon Set Passive Skill Points"
     }
    ]
   },
@@ -824,7 +839,8 @@
     {
      "tipo": "escolha",
      "texto": "+30% Mana OU +30% Vida recuperada de frascos (trocável)",
-     "como": "Achar a Goddess of Justice"
+     "como": "Achar a Goddess of Justice",
+     "detectar": "Flask"
     }
    ]
   },
@@ -851,7 +867,8 @@
     {
      "tipo": "buff",
      "texto": "+5% Mana máxima",
-     "como": "Interagir no Silent Hall (sem combate)"
+     "como": "Interagir no Silent Hall (sem combate)",
+     "detectar": "Maximum Mana"
     }
    ]
   },
@@ -865,17 +882,20 @@
     {
      "tipo": "escolha",
      "texto": "Trial 1: +5 Destreza OU +5% Res. Raio",
-     "como": "Completar os 3 trials"
+     "como": "Completar os 3 trials",
+     "detectar": "Dexterity|Lightning Resistance"
     },
     {
      "tipo": "escolha",
      "texto": "Trial 2: +5 Inteligência OU +5% Res. Frio",
-     "como": ""
+     "como": "",
+     "detectar": "Intelligence|Cold Resistance"
     },
     {
      "tipo": "escolha",
      "texto": "Trial 3: +5 Força OU +5% Res. Fogo",
-     "como": ""
+     "como": "",
+     "detectar": "Strength|Fire Resistance"
     }
    ]
   },
@@ -889,7 +909,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
-     "como": "Matar Yama the White"
+     "como": "Matar Yama the White",
+     "detectar": "Weapon Set Passive Skill Points"
     }
    ]
   },
@@ -901,7 +922,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
-     "como": "Matar Omniphobia, Fear Manifest (fazer Dark Mists antes)"
+     "como": "Matar Omniphobia, Fear Manifest (fazer Dark Mists antes)",
+     "detectar": "Weapon Set Passive Skill Points"
     }
    ]
   },
@@ -915,7 +937,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
-     "como": "Matar Akthi e Anundr e falar com Risu"
+     "como": "Matar Akthi e Anundr e falar com Risu",
+     "detectar": "Weapon Set Passive Skill Points"
     }
    ]
   },
@@ -929,7 +952,8 @@
     {
      "tipo": "buff",
      "texto": "+5% Vida máxima",
-     "como": "Molten One's Gift no Molten Shrine"
+     "como": "Molten One's Gift no Molten Shrine",
+     "detectar": "Maximum Life"
     }
    ]
   },
@@ -956,7 +980,8 @@
     {
      "tipo": "buff",
      "texto": "+40 Spirit",
-     "como": "Matar Lythara, the Wayward Spear"
+     "como": "Matar Lythara, the Wayward Spear",
+     "detectar": "Spirit"
     }
    ]
   },
@@ -970,7 +995,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
-     "como": "Matar The Abominable Yeti"
+     "como": "Matar The Abominable Yeti",
+     "detectar": "Weapon Set Passive Skill Points"
     }
    ]
   },
@@ -996,7 +1022,8 @@
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
-     "como": "Matar Oswin, the Dread Warden"
+     "como": "Matar Oswin, the Dread Warden",
+     "detectar": "Weapon Set Passive Skill Points"
     }
    ]
   },

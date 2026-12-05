@@ -24,6 +24,13 @@ No jogo use **Tela cheia em janela** (Windowed Fullscreen).
 
 Legenda: ★ pontos · ✚ buff · ◆ resistência · ◈ gema · ◇ suporte · ● item · ⇄ escolha · (?) = conferir no jogo
 
+## Checklist automático
+O jogo registra no `Client.txt` cada bônus permanente recebido (pontos de Weapon Set, Spirit,
+vida, mana, resistências, escolhas permanentes). O overlay lê essas mensagens e marca o item
+sozinho (aparece `✔ … · auto`). Quem decide qual item marcar é o campo `detectar` no `objetivos.json`.
+
+Drops (gemas, orbs, anéis) **não** aparecem no log: marque com F6 ou duplo-clique no modo mover.
+
 ## Atualizações
 - **Dados** (`objetivos.json`): o programa baixa deste repositório ao abrir e a cada 10 minutos.
   Basta editar o `objetivos.json` aqui no GitHub.

@@ -303,6 +303,9 @@ class LogParser:
     RE_NIVEL = re.compile(r"\] : (.+?) \(([^)]+)\) is now level (\d+)")
     RE_CENA = re.compile(r"\[SCENE\] Set Source \[(.+?)\]\s*$")
     RE_IGNORAR = re.compile(r"^\(.*\)$|^Act \d+$|^Interlude|^Atlas$", re.I)
+    # "You have received 2 Weapon Set Passive Skill Points." / "Fulano has received +30 to [Spirit|Spirit]."
+    RE_RECOMPENSA = re.compile(r"\] : (?:You have received|\S+ has received) (.+?)\.?\s*$")
+    RE_COLCHETE = re.compile(r"\[(?:[^|\]]*\|)?([^\]]+)\]")
 
     def __init__(self, padroes):
         self.re_entrada = [re.compile(p) for p in padroes]
@@ -318,6 +321,9 @@ class LogParser:
         m = self.RE_NIVEL.search(linha)
         if m:
             return [("nivel", m.group(1), int(m.group(3)))]
+        m = self.RE_RECOMPENSA.search(linha)
+        if m:
+            return [("recompensa", self.RE_COLCHETE.sub(r"\1", m.group(1)))]
         for r in self.re_entrada:
             m = r.search(linha)
             if m:
@@ -342,7 +348,7 @@ def thread_log(caminho, fila, parser, parar):
                 ultimo.pop("nivel", None)
             for ev in parser.feed(linha):
                 ultimo[ev[0]] = ev
-        for k in ("nivel", "area", "zona"):
+        for k in ("nivel", "area", "zona"):   # recompensas antigas não são reprocessadas
             if k in ultimo:
                 fila.put(ultimo[k])
         pos = tam
@@ -408,7 +414,51 @@ class Dados:
     def alternar(self, chave):
         f = self.progresso["feitos"]
         f.remove(chave) if chave in f else f.append(chave)
+        if chave in self.progresso.get("auto", []):
+            self.progresso["auto"].remove(chave)
         salvar_json("progresso.json", self.progresso)
+
+    def feito_auto(self, chave):
+        return chave in self.progresso.get("auto", [])
+
+    def auto_marcar(self, texto, zona_atual, ato_atual, visitas):
+        """Marca o item pendente cuja regra 'detectar' bate com a recompensa recebida.
+        Preferência: zona atual > mesmo ato > zona visitada mais recentemente > ordem da campanha."""
+        z_atual = self.zona(zona_atual) if zona_atual else None
+        candidatos = []
+        for ordem, z in enumerate(self.obj.get("zonas", [])):
+            for it in z.get("itens", []):
+                rx = it.get("detectar")
+                if not rx:
+                    continue
+                try:
+                    if not re.search(rx, texto, re.I):
+                        continue
+                except re.error:
+                    continue
+                chave = f"{norm(z['zona'])}|{it['texto']}"
+                if self.feito(chave):
+                    continue
+                nota = (z is z_atual, z.get("ato") == ato_atual,
+                        visitas.get(norm(z["zona"]), -1), -ordem)
+                candidatos.append((nota, z, it, chave))
+        if not candidatos:
+            return None
+        _, z, it, chave = max(candidatos, key=lambda c: c[0])
+        self.progresso["feitos"].append(chave)
+        self.progresso.setdefault("auto", []).append(chave)
+        salvar_json("progresso.json", self.progresso)
+        return z, it
+
+    def contagem_ato(self, ato):
+        total = feitos = 0
+        for z in self.zonas_do_ato(ato):
+            for it in self.itens(z["zona"]):
+                if it["tipo"] in ("dica", "nota"):
+                    continue
+                total += 1
+                feitos += self.feito(it["chave"])
+        return feitos, total
 
     def zerar_progresso(self):
         self.progresso = {"feitos": []}
@@ -515,7 +565,8 @@ def rodar():
 
     est = {"zona": None, "area_id": None, "nivel_area": None, "char": None, "nivel_char": None,
            "mover": False, "visivel": True, "resumo": False, "alpha": None, "erro": None,
-           "aviso": None, "aviso_ate": 0}
+           "aviso": None, "aviso_ate": 0, "ato": None, "visitas": {}, "n_visita": 0,
+           "ult_recompensa": ("", 0.0)}
 
     root.overrideredirect(True)
     root.attributes("-topmost", True)
@@ -587,6 +638,8 @@ def rodar():
         icone, cor = TIPOS.get(it.get("tipo"), ("•", COR_TITULO))
         feito = dados.feito(it["chave"])
         texto = f"{'✔' if feito else icone}  {it['texto']}" + ("  (?)" if it.get("conferir") else "")
+        if feito and dados.feito_auto(it["chave"]):
+            texto += "  · auto"
         w = lbl(texto, COR_FEITO if feito else cor, T, "normal" if feito else "bold")
         if it.get("como"):
             lbl(f"     {it['como']}", COR_FEITO if feito else COR_SUB, T - 2)
@@ -642,6 +695,9 @@ def rodar():
             titulo = f"{z['ato']} · {z['zona']}" if z else zona
             lbl(titulo, COR_TITULO, T + 2, "bold")
             obs.append(titulo)
+            if z:
+                f_, t_ = dados.contagem_ato(z["ato"])
+                nivel += ("   ·   " if nivel else "") + f"{z['ato']}: {f_}/{t_} feitos"
             if nivel:
                 lbl(nivel, COR_SUB, T - 2)
             itens = dados.itens(zona)
@@ -777,6 +833,11 @@ def rodar():
                     est["area_id"], est["nivel_area"] = ev[1], ev[2]
                 elif tipo == "zona":
                     est["zona"], est["resumo"] = ev[1], False
+                    zz = dados.zona(ev[1])
+                    if zz:
+                        est["ato"] = zz["ato"]
+                        est["n_visita"] += 1
+                        est["visitas"][norm(zz["zona"])] = est["n_visita"]
                     if (est["area_id"] or "").startswith("G"):  # só zonas de campanha
                         dados.registrar_nova(ev[1], est["area_id"], est["nivel_area"])
                     mudou = True
@@ -790,6 +851,18 @@ def rodar():
                     est["aviso"], est["aviso_ate"] = ev[1], time.time() + 8
                     root.after(8200, desenhar)
                     mudou = True
+                elif tipo == "recompensa":
+                    texto = ev[1]
+                    ult_txt, ult_t = est["ult_recompensa"]
+                    est["ult_recompensa"] = (texto, time.time())
+                    if texto == ult_txt and time.time() - ult_t < 3:
+                        continue  # mesma mensagem repetida
+                    r = dados.auto_marcar(texto, est["zona"], est["ato"], est["visitas"])
+                    if r:
+                        est["aviso"] = f"✔ Concluído: {r[1]['texto']} ({r[0]['zona']})"
+                        est["aviso_ate"] = time.time() + 10
+                        root.after(10200, desenhar)
+                        mudou = True
                 elif tipo == "dados_novos":
                     dados.recarregar()
                     mudou = True
