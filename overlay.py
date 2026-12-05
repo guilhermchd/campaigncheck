@@ -299,62 +299,77 @@ def thread_atualizacoes(cfg, fila, parar):
 
 # --------------------------------------------------------------- leitura do log
 class LogParser:
+    """Transforma linhas do Client.txt em eventos. Guarda estado (sessão do jogo)."""
+    RE_PID = re.compile(r"\[\w+ Client (\d+)\]")
     RE_GERA = re.compile(r'Generating level (\d+) area "([^"]+)"')
-    RE_NIVEL = re.compile(r"\] : (.+?) \(([^)]+)\) is now level (\d+)")
     RE_CENA = re.compile(r"\[SCENE\] Set Source \[(.+?)\]\s*$")
     RE_IGNORAR = re.compile(r"^\(.*\)$|^Act \d+$|^Interlude|^Atlas$", re.I)
-    # "You have received 2 Weapon Set Passive Skill Points." / "Fulano has received +30 to [Spirit|Spirit]."
-    RE_RECOMPENSA = re.compile(r"\] : (?:You have received|\S+ has received) (.+?)\.?\s*$")
+    RE_NIVEL = re.compile(r"\] : (\S+) \(([^)]+)\) is now level (\d+)")
+    RE_RECEBEU = re.compile(r"\] : (\S+) has received (.+?)\.?\s*$")
+    RE_VOCE = re.compile(r"\] : You have received (.+?)\.?\s*$")
+    RE_MORREU = re.compile(r"\] : (\S+) has been slain\.")
     RE_COLCHETE = re.compile(r"\[(?:[^|\]]*\|)?([^\]]+)\]")
 
     def __init__(self, padroes):
         self.re_entrada = [re.compile(p) for p in padroes]
+        self.pid = None
 
     def feed(self, linha):
+        evs = []
+        m = self.RE_PID.search(linha)
+        if m and m.group(1) != self.pid:
+            self.pid = m.group(1)
+            evs.append(("sessao",))                    # jogo reaberto
+        if "] : " not in linha and "[SCENE]" not in linha \
+                and "Generating level" not in linha and "login" not in linha:
+            return evs
+        ts = linha[:19]
+        if "Async connecting to" in linha and "login" in linha:
+            return evs + [("sessao",)]                 # voltou à seleção de personagem
         m = self.RE_GERA.search(linha)
         if m:
-            return [("area", m.group(2), int(m.group(1)))]
+            return evs + [("area", m.group(2), int(m.group(1)))]
         m = self.RE_CENA.search(linha)
         if m:
             nome = m.group(1).strip()
-            return [] if self.RE_IGNORAR.match(nome) else [("zona", nome)]
+            return evs + ([] if self.RE_IGNORAR.match(nome) else [("zona", nome)])
         m = self.RE_NIVEL.search(linha)
         if m:
-            return [("nivel", m.group(1), int(m.group(3)))]
-        m = self.RE_RECOMPENSA.search(linha)
+            return evs + [("personagem", m.group(1)), ("nivel", m.group(1), int(m.group(3)))]
+        m = self.RE_RECEBEU.search(linha)
         if m:
-            return [("recompensa", self.RE_COLCHETE.sub(r"\1", m.group(1)))]
+            return evs + [("personagem", m.group(1)),
+                          ("recompensa", self.RE_COLCHETE.sub(r"\1", m.group(2)), ts)]
+        m = self.RE_VOCE.search(linha)
+        if m:
+            return evs + [("recompensa", self.RE_COLCHETE.sub(r"\1", m.group(1)), ts)]
+        m = self.RE_MORREU.search(linha)
+        if m:
+            return evs + [("personagem", m.group(1))]
         for r in self.re_entrada:
             m = r.search(linha)
             if m:
-                return [("zona", m.group(1).strip())]
-        return []
+                return evs + [("zona", m.group(1).strip())]
+        return evs
 
 
 def thread_log(caminho, fila, parser, parar):
+    # 1) lê o histórico inteiro (reconstrói o progresso de cada personagem)
     pos = 0
     try:
-        tam = os.path.getsize(caminho)
+        evs = []
         with open(caminho, "rb") as f:
-            f.seek(max(0, tam - 2_000_000))
-            texto = f.read().decode("utf-8", "ignore")
-        ultimo = {}
-        sessao = None
-        re_pid = re.compile(r"\[\w+ Client (\d+)\]")
-        for linha in texto.splitlines():
-            m = re_pid.search(linha)
-            if m and m.group(1) != sessao:
-                sessao = m.group(1)            # jogo reaberto: nível antigo não vale
-                ultimo.pop("nivel", None)
-            for ev in parser.feed(linha):
-                ultimo[ev[0]] = ev
-        for k in ("nivel", "area", "zona"):   # recompensas antigas não são reprocessadas
-            if k in ultimo:
-                fila.put(ultimo[k])
-        pos = tam
+            for bruto in f:
+                if not bruto.endswith(b"\n"):
+                    break                              # linha ainda sendo escrita
+                pos += len(bruto)
+                evs.extend(parser.feed(bruto.decode("utf-8", "ignore")))
+        fila.put(("historico", evs))
     except OSError as e:
+        fila.put(("historico", []))
         fila.put(("erro", f"Não consegui ler o Client.txt: {e}"))
 
+    # 2) acompanha ao vivo
     while not parar.is_set():
         try:
             tam = os.path.getsize(caminho)
@@ -376,20 +391,94 @@ def thread_log(caminho, fila, parser, parar):
 
 
 # ------------------------------------------------------------------- dados
+SEM_NOME = "?"
+
+
 class Dados:
+    """Objetivos + progresso por personagem.
+
+    Progresso efetivo de um item = (automático do log OU marcado à mão) E NÃO desmarcado.
+    O automático é recalculado do Client.txt toda vez que o programa abre."""
+
     def __init__(self):
+        self.auto = {}                    # personagem -> set(chaves)  (não é salvo)
+        self.ao_vivo = False              # False enquanto relê o histórico do log
+        self.ctx = {"zona": None, "ato": None, "visitas": {}, "n": 0,
+                    "seg_char": None, "palpite": None, "pendentes": []}
+        self.nivel_area_char = {}         # personagem -> nível da última área em que foi visto
+        self.vistos = set()               # todos os personagens que apareceram no log
         self.recarregar()
 
+    # ---- arquivos
     def recarregar(self):
         self.obj, self.erro = carregar_json("objetivos.json", {"zonas": []})
         self.notas, _ = carregar_json("notas.json", {})
-        self.progresso, _ = carregar_json("progresso.json", {"feitos": []})
         self.novas, _ = carregar_json("zonas_novas.json", {})
+        prog, _ = carregar_json("progresso.json", {})
+        if "personagens" not in prog:                       # formato antigo (v1.0/v1.1)
+            antigos = set(prog.get("feitos", [])) - set(prog.get("auto", []))
+            prog = {"versao": 2, "atual": None,
+                    "personagens": {SEM_NOME: {"manual": sorted(antigos)}} if antigos else {}}
+        self.prog = prog
         self.indice = {}
         for z in self.obj.get("zonas", []):
             for nome in [z.get("zona", "")] + z.get("aliases", []):
                 self.indice[norm(nome)] = z
 
+    def salvar(self):
+        salvar_json("progresso.json", self.prog)
+
+    # ---- personagens
+    @property
+    def atual(self):
+        return self.prog.get("atual")
+
+    def reg(self, char=None):
+        char = char or self.atual or SEM_NOME
+        r = self.prog["personagens"].setdefault(char, {})
+        for k in ("manual", "desmarcados"):
+            r.setdefault(k, [])
+        r.setdefault("reset_em", None)
+        return r
+
+    def personagens(self):
+        nomes = self.vistos | set(self.auto) | set(self.prog["personagens"])
+        nomes.discard(SEM_NOME)
+        return sorted(nomes, key=str.casefold)
+
+    def definir_atual(self, char):
+        """Retorna True se mudou."""
+        if not char or char == self.atual:
+            return False
+        self.prog["atual"] = char
+        if self.ao_vivo:
+            self.mesclar_sem_nome()
+            self.salvar()
+        return True
+
+    def mesclar_sem_nome(self):
+        """Marcas feitas antes de saber o personagem vão para o personagem atual."""
+        if not self.atual:
+            return
+        sem = self.prog["personagens"].pop(SEM_NOME, None)
+        if sem:
+            r = self.reg(self.atual)
+            r["manual"] = sorted(set(r["manual"]) | set(sem.get("manual", [])))
+            r["desmarcados"] = sorted(set(r["desmarcados"]) | set(sem.get("desmarcados", [])))
+
+    def fim_historico(self):
+        self.ao_vivo = True
+        self.mesclar_sem_nome()
+        self.salvar()
+
+    def resetar(self, char=None, ts=None):
+        r = self.reg(char)
+        r["manual"], r["desmarcados"] = [], []
+        r["reset_em"] = ts or datetime.now().strftime("%Y/%m/%d %H:%M:%S")
+        self.auto[char or self.atual or SEM_NOME] = set()
+        self.salvar()
+
+    # ---- zonas e itens
     def zona(self, nome):
         return self.indice.get(norm(nome))
 
@@ -408,23 +497,102 @@ class Dados:
                           "chave": f"{chave_z}|nota|{txt}"})
         return saida
 
-    def feito(self, chave):
-        return chave in self.progresso["feitos"]
+    def zonas_do_ato(self, ato):
+        return [z for z in self.obj.get("zonas", []) if z.get("ato") == ato]
 
-    def alternar(self, chave):
-        f = self.progresso["feitos"]
-        f.remove(chave) if chave in f else f.append(chave)
-        if chave in self.progresso.get("auto", []):
-            self.progresso["auto"].remove(chave)
-        salvar_json("progresso.json", self.progresso)
+    # ---- progresso
+    def feito(self, chave, char=None):
+        char = char or self.atual or SEM_NOME
+        r = self.reg(char)
+        return (chave in self.auto.get(char, ()) or chave in r["manual"]) \
+            and chave not in r["desmarcados"]
 
     def feito_auto(self, chave):
-        return chave in self.progresso.get("auto", [])
+        char = self.atual or SEM_NOME
+        r = self.reg(char)
+        return chave in self.auto.get(char, ()) and chave not in r["manual"] \
+            and chave not in r["desmarcados"]
 
-    def auto_marcar(self, texto, zona_atual, ato_atual, visitas):
+    def alternar(self, chave):
+        char = self.atual or SEM_NOME
+        r = self.reg(char)
+        if self.feito(chave):
+            if chave in r["manual"]:
+                r["manual"].remove(chave)
+            if chave in self.auto.get(char, ()):
+                r["desmarcados"].append(chave)
+        else:
+            if chave in r["desmarcados"]:
+                r["desmarcados"].remove(chave)
+            if chave not in self.auto.get(char, ()):
+                r["manual"].append(chave)
+        self.salvar()
+
+    def contagem_ato(self, ato):
+        total = feitos = 0
+        for z in self.zonas_do_ato(ato):
+            for it in self.itens(z["zona"]):
+                if it["tipo"] in ("dica", "nota"):
+                    continue
+                total += 1
+                feitos += self.feito(it["chave"])
+        return feitos, total
+
+    # ---- leitura de eventos do log (histórico e ao vivo)
+    def evento(self, ev):
+        """Processa um evento do log. Retorna (tipo, info) quando algo visível acontece."""
+        c = self.ctx
+        tipo = ev[0]
+        if tipo == "area":
+            c["nivel_area_atual"] = ev[2]
+        if tipo == "sessao":
+            c["seg_char"], c["palpite"], c["pendentes"] = None, None, []
+        elif tipo == "area":
+            if c["seg_char"]:
+                self.nivel_area_char[c["seg_char"]] = ev[2]
+            elif not c["palpite"] and self.nivel_area_char:
+                # nome ainda não apareceu nesta sessão: chuta pelo nível da área
+                c["palpite"] = min(self.nivel_area_char,
+                                   key=lambda n: abs(self.nivel_area_char[n] - ev[2]))
+                if self.definir_atual(c["palpite"]):
+                    return ("troca", c["palpite"])
+        elif tipo == "zona":
+            c["zona"] = ev[1]
+            z = self.zona(ev[1])
+            if z:
+                c["ato"] = z["ato"]
+                c["n"] += 1
+                c["visitas"][norm(z["zona"])] = c["n"]
+        elif tipo == "personagem":
+            nome = ev[1]
+            c["seg_char"], c["palpite"] = nome, None
+            self.vistos.add(nome)
+            if c.get("nivel_area_atual") is not None:
+                self.nivel_area_char[nome] = c["nivel_area_atual"]
+            for texto, ts, zona, ato in c["pendentes"]:   # recompensas antes do nome aparecer
+                self._aplicar(nome, texto, ts, zona, ato)
+            c["pendentes"] = []
+            if self.definir_atual(nome):
+                return ("troca", nome)
+        elif tipo == "recompensa":
+            texto, ts = ev[1], ev[2]
+            alvo = c["seg_char"] or c["palpite"]
+            if alvo:
+                r = self._aplicar(alvo, texto, ts, c["zona"], c["ato"])
+                if r:
+                    return ("auto", r)
+            else:
+                c["pendentes"].append((texto, ts, c["zona"], c["ato"]))
+        return None
+
+    def _aplicar(self, char, texto, ts, zona_atual, ato_atual):
         """Marca o item pendente cuja regra 'detectar' bate com a recompensa recebida.
-        Preferência: zona atual > mesmo ato > zona visitada mais recentemente > ordem da campanha."""
+        Preferência: zona atual > mesmo ato > zona visitada mais recentemente > ordem."""
+        reset = self.reg(char)["reset_em"] if char in self.prog["personagens"] else None
+        if reset and ts and ts < reset:
+            return None
         z_atual = self.zona(zona_atual) if zona_atual else None
+        visitas = self.ctx["visitas"]
         candidatos = []
         for ordem, z in enumerate(self.obj.get("zonas", [])):
             for it in z.get("itens", []):
@@ -437,33 +605,18 @@ class Dados:
                 except re.error:
                     continue
                 chave = f"{norm(z['zona'])}|{it['texto']}"
-                if self.feito(chave):
+                if chave in self.auto.get(char, ()):
                     continue
                 nota = (z is z_atual, z.get("ato") == ato_atual,
                         visitas.get(norm(z["zona"]), -1), -ordem)
                 candidatos.append((nota, z, it, chave))
         if not candidatos:
             return None
-        _, z, it, chave = max(candidatos, key=lambda c: c[0])
-        self.progresso["feitos"].append(chave)
-        self.progresso.setdefault("auto", []).append(chave)
-        salvar_json("progresso.json", self.progresso)
+        _, z, it, chave = max(candidatos, key=lambda x: x[0])
+        self.auto.setdefault(char, set()).add(chave)
         return z, it
 
-    def contagem_ato(self, ato):
-        total = feitos = 0
-        for z in self.zonas_do_ato(ato):
-            for it in self.itens(z["zona"]):
-                if it["tipo"] in ("dica", "nota"):
-                    continue
-                total += 1
-                feitos += self.feito(it["chave"])
-        return feitos, total
-
-    def zerar_progresso(self):
-        self.progresso = {"feitos": []}
-        salvar_json("progresso.json", self.progresso)
-
+    # ---- notas / zonas novas
     def add_nota(self, nome, texto):
         chave_z, z = self._chave_zona(nome)
         e = self.notas.setdefault(chave_z, {"zona": z["zona"] if z else nome, "notas": []})
@@ -484,12 +637,9 @@ class Dados:
                             "visto_em": datetime.now().isoformat(timespec="seconds")}
         salvar_json("zonas_novas.json", self.novas)
 
-    def zonas_do_ato(self, ato):
-        return [z for z in self.obj.get("zonas", []) if z.get("ato") == ato]
-
 
 # ------------------------------------------------------------ ícone da bandeja
-def criar_bandeja(fila):
+def criar_bandeja(fila, dados):
     try:
         import pystray
         from PIL import Image
@@ -500,26 +650,36 @@ def criar_bandeja(fila):
     except Exception:
         img = Image.new("RGB", (64, 64), "#ffd166")
 
-    def acao(nome):
-        return lambda *_: fila.put(("atalho", nome))
+    def acao(*args):
+        return lambda *_: fila.put(("atalho",) + args)
+
+    def menu_personagens():
+        nomes = dados.personagens()
+        if not nomes:
+            yield pystray.MenuItem("(nenhum encontrado no log ainda)", None, enabled=False)
+        for n in nomes:
+            yield pystray.MenuItem(n, acao("escolher_char", n), radio=True,
+                                   checked=lambda _i, n=n: dados.atual == n)
 
     menu = pystray.Menu(
-        pystray.MenuItem(f"Overlay Campanha PoE2 ({VERSAO})", None, enabled=False),
+        pystray.MenuItem(f"CampaignCheck ({VERSAO})", None, enabled=False),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Mostrar / ocultar (F2)", acao("mostrar_ocultar"), default=True),
         pystray.MenuItem("Modo mover (F3)", acao("modo_mover")),
         pystray.MenuItem("Resumo do ato (F5)", acao("resumo_ato")),
         pystray.Menu.SEPARATOR,
+        pystray.MenuItem("Personagem", pystray.Menu(menu_personagens)),
+        pystray.MenuItem("Resetar progresso do personagem atual", acao("zerar")),
+        pystray.Menu.SEPARATOR,
         pystray.MenuItem("Atualizar dados agora", acao("atualizar_dados")),
         pystray.MenuItem("Verificar nova versão", acao("atualizar_programa")),
         pystray.MenuItem("Abrir pasta de dados", acao("abrir_pasta")),
-        pystray.MenuItem("Zerar progresso (nova campanha)", acao("zerar")),
         pystray.MenuItem("Iniciar com o Windows", acao("autostart"),
                          checked=lambda _i: iniciar_com_windows(), visible=CONGELADO),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Sair", acao("sair")),
     )
-    icone = pystray.Icon(NOME_APP, img, "Overlay Campanha PoE2", menu)
+    icone = pystray.Icon(NOME_APP, img, "CampaignCheck", menu)
     threading.Thread(target=icone.run, daemon=True).start()
     return icone
 
@@ -539,14 +699,14 @@ def rodar():
            "atalhos": {**DEFAULT_CONFIG["atalhos"], **cfg.get("atalhos", {})}}
 
     root = tk.Tk()
-    root.title("Overlay Campanha PoE2")
+    root.title("CampaignCheck")
     root.withdraw()
 
     caminho = cfg.get("client_txt")
     if not caminho or not os.path.isfile(caminho):
         caminho = next((c for c in candidatos_client_txt() if os.path.isfile(c)), "")
     if not caminho:
-        messagebox.showinfo("Overlay PoE2", "Não achei o Client.txt automaticamente.\n"
+        messagebox.showinfo("CampaignCheck", "Não achei o Client.txt automaticamente.\n"
                             "Selecione: pasta do jogo > logs > Client.txt")
         caminho = filedialog.askopenfilename(title="Selecione o Client.txt",
                                              filetypes=[("Client.txt", "Client.txt"), ("Todos", "*.*")])
@@ -561,12 +721,13 @@ def rodar():
     threading.Thread(target=thread_log, daemon=True,
                      args=(caminho, fila, LogParser(cfg["padroes_entrada"]), parar)).start()
     threading.Thread(target=thread_atualizacoes, daemon=True, args=(cfg, fila, parar)).start()
-    bandeja = criar_bandeja(fila)
+    bandeja = criar_bandeja(fila, dados)
 
-    est = {"zona": None, "area_id": None, "nivel_area": None, "char": None, "nivel_char": None,
+    est = {"zona": None, "area_id": None, "nivel_area": None, "nivel_char": None,
            "mover": False, "visivel": True, "resumo": False, "alpha": None, "erro": None,
-           "aviso": None, "aviso_ate": 0, "ato": None, "visitas": {}, "n_visita": 0,
+           "aviso": None, "aviso_ate": 0, "carregando": True, "atravessa": None,
            "ult_recompensa": ("", 0.0)}
+    caixinhas = []   # widgets clicáveis (☐) — só eles recebem clique
 
     root.overrideredirect(True)
     root.attributes("-topmost", True)
@@ -583,14 +744,20 @@ def rodar():
     def hwnd():
         return user32.GetParent(root.winfo_id())
 
-    GWL_EXSTYLE, LAYERED, TRANSP, TOOLWIN, APPWIN = -20, 0x80000, 0x20, 0x80, 0x40000
+    GWL_EXSTYLE = -20
+    LAYERED, TRANSP, TOOLWIN, APPWIN, NOACTIVATE = 0x80000, 0x20, 0x80, 0x40000, 0x08000000
 
     def aplicar_estilo(atravessa):
+        """atravessa=True: cliques passam para o jogo. Nunca rouba o foco do jogo."""
+        if est["atravessa"] == atravessa:
+            return
+        est["atravessa"] = atravessa
         if not IS_WIN:
             return
         h = hwnd()
         estilo = (user32.GetWindowLongW(h, GWL_EXSTYLE) | LAYERED | TOOLWIN) & ~APPWIN
         estilo = estilo | TRANSP if atravessa else estilo & ~TRANSP
+        estilo = estilo & ~NOACTIVATE if est["mover"] else estilo | NOACTIVATE
         user32.SetWindowLongW(h, GWL_EXSTYLE, estilo)
 
     def manter_no_topo():
@@ -610,7 +777,7 @@ def rodar():
         user32.GetWindowTextW(h, buf, n + 1)
         return buf.value.strip() == cfg["titulo_janela_jogo"]
 
-    # ---- arrastar
+    # ---- arrastar (modo mover)
     arrasto = {}
 
     def ini_arrasto(e):
@@ -621,59 +788,77 @@ def rodar():
             root.geometry(f"+{e.x_root - arrasto['x']}+{e.y_root - arrasto['y']}")
 
     def fim_arrasto(_e):
-        cfg["posicao"] = [root.winfo_x(), root.winfo_y()]
-        salvar_json("config.json", cfg)
+        if est["mover"]:
+            cfg["posicao"] = [root.winfo_x(), root.winfo_y()]
+            salvar_json("config.json", cfg)
 
-    # ---- desenho
-    def lbl(texto, cor=COR_TITULO, tam=T, peso="normal"):
-        w = tk.Label(caixa, text=texto, fg=cor, bg=COR_FUNDO, font=(F, tam, peso),
-                     justify="left", anchor="w", wraplength=W)
-        w.pack(fill="x", anchor="w")
+    def ligar(w):
         for b, fn in (("<ButtonPress-1>", ini_arrasto), ("<B1-Motion>", mover),
                       ("<ButtonRelease-1>", fim_arrasto), ("<Button-3>", menu_contexto)):
             w.bind(b, fn, add="+")
+
+    # ---- desenho
+    def lbl(texto, cor=COR_TITULO, tam=T, peso="normal", pai=None, wrap=W):
+        w = tk.Label(pai or caixa, text=texto, fg=cor, bg=COR_FUNDO, font=(F, tam, peso),
+                     justify="left", anchor="w", wraplength=wrap)
+        w.pack(fill="x", anchor="w")
+        ligar(w)
         return w
 
     def linha_item(it):
         icone, cor = TIPOS.get(it.get("tipo"), ("•", COR_TITULO))
         feito = dados.feito(it["chave"])
-        texto = f"{'✔' if feito else icone}  {it['texto']}" + ("  (?)" if it.get("conferir") else "")
+        linha = tk.Frame(caixa, bg=COR_FUNDO)
+        linha.pack(fill="x", anchor="w", pady=1)
+        ligar(linha)
+        cx = tk.Label(linha, text="☑" if feito else "☐", fg=COR_FEITO if feito else cor,
+                      bg=COR_FUNDO, font=(F, T + 4), cursor="hand2", padx=2)
+        cx.pack(side="left", anchor="n")
+        cx.bind("<Button-1>", lambda _e, ch=it["chave"]: (dados.alternar(ch), desenhar()))
+        if it["tipo"] == "nota":
+            cx.bind("<Button-3>", lambda _e, t=it["texto"]: apagar_nota(t))
+        caixinhas.append(cx)
+        corpo = tk.Frame(linha, bg=COR_FUNDO)
+        corpo.pack(side="left", fill="x", expand=True)
+        ligar(corpo)
+        texto = f"{icone} {it['texto']}" + ("  (?)" if it.get("conferir") else "")
         if feito and dados.feito_auto(it["chave"]):
             texto += "  · auto"
-        w = lbl(texto, COR_FEITO if feito else cor, T, "normal" if feito else "bold")
+        lbl(texto, COR_FEITO if feito else cor, T, "normal" if feito else "bold", corpo, W - 34)
         if it.get("como"):
-            lbl(f"     {it['como']}", COR_FEITO if feito else COR_SUB, T - 2)
-
-        def clique(_e, ch=it["chave"]):
-            if est["mover"]:
-                dados.alternar(ch)
-                desenhar()
-        w.bind("<Double-Button-1>", clique, add="+")
-        if it["tipo"] == "nota":
-            w.bind("<Button-3>", lambda _e, t=it["texto"]: apagar_nota(t), add="+")
+            lbl(it["como"], COR_FEITO if feito else COR_SUB, T - 2, pai=corpo, wrap=W - 34)
         return texto
 
     def desenhar():
         for w in caixa.winfo_children():
             w.destroy()
+        caixinhas.clear()
         obs = []
         if dados.erro:
             lbl("⚠ Erro no objetivos.json:", "#ff6b6b", T, "bold")
             lbl(dados.erro, "#ff6b6b", T - 2)
         if est["erro"]:
             lbl(est["erro"], "#ff6b6b", T - 1)
+        if est["carregando"]:
+            lbl("Lendo o histórico do jogo…", COR_SUB, T - 1)
         if est["aviso"] and time.time() < est["aviso_ate"]:
             lbl(est["aviso"], "#06d6a0", T - 1)
 
         zona = est["zona"]
         z = dados.zona(zona) if zona else None
-        nivel = f"Área nv {est['nivel_area']}" if est["nivel_area"] else ""
+        quem = dados.atual or "personagem não identificado"
+        if dados.atual and not dados.ctx["seg_char"] and dados.ctx["palpite"]:
+            quem += " (palpite — troque na ★ se errado)"
+        info = [f"👤 {quem}"]
         if est["nivel_char"]:
-            nivel += f"   ·   Você nv {est['nivel_char']}"
+            info.append(f"nv {est['nivel_char']}")
+        if est["nivel_area"]:
+            info.append(f"área nv {est['nivel_area']}")
 
         if est["resumo"]:
-            ato = z["ato"] if z else None
+            ato = z["ato"] if z else dados.ctx["ato"]
             lbl(f"Pendências — {ato or '?'}", COR_TITULO, T + 2, "bold")
+            lbl("   ·   ".join(info), COR_SUB, T - 2)
             obs.append(f"Pendências — {ato or '?'}")
             algum = False
             for zz in dados.zonas_do_ato(ato) if ato else []:
@@ -697,9 +882,8 @@ def rodar():
             obs.append(titulo)
             if z:
                 f_, t_ = dados.contagem_ato(z["ato"])
-                nivel += ("   ·   " if nivel else "") + f"{z['ato']}: {f_}/{t_} feitos"
-            if nivel:
-                lbl(nivel, COR_SUB, T - 2)
+                info.append(f"{z['ato']}: {f_}/{t_}")
+            lbl("   ·   ".join(info), COR_SUB, T - 2)
             itens = dados.itens(zona)
             if not z:
                 lbl("Zona sem dados (nova?) — F4 para anotar o que tem aqui", "#ffd166", T - 1)
@@ -712,12 +896,9 @@ def rodar():
 
         if est["mover"]:
             a = cfg["atalhos"]
-            lbl(f"MODO MOVER — arraste · duplo-clique marca feito · botão direito = menu\n"
+            lbl(f"MODO MOVER — arraste para posicionar · botão direito = menu\n"
                 f"{a['mostrar_ocultar'].upper()} ocultar · {a['modo_mover'].upper()} travar · "
-                f"{a['nota'].upper()} nota · {a['resumo_ato'].upper()} resumo · "
-                f"{a['marcar_proximo'].upper()} marcar próximo", "#ffd166", T - 3)
-            if keyboard is None:
-                lbl("Atalhos de teclado indisponíveis", "#ff6b6b", T - 3)
+                f"{a['nota'].upper()} nota · {a['resumo_ato'].upper()} resumo", "#ffd166", T - 3)
             lbl("★ pontos  ✚ buff  ◆ resist.  ◈ gema  ◇ suporte  ● item  ⇄ escolha", COR_SUB, T - 3)
             v = dados.obj.get("versao_dados")
             lbl(f"Programa {VERSAO}" + (f" · Dados: {v}" if v else ""), COR_SUB, T - 3)
@@ -727,9 +908,14 @@ def rodar():
         except OSError:
             pass
 
+    def avisar(msg, seg=8):
+        est["aviso"], est["aviso_ate"] = msg, time.time() + seg
+        root.after(int(seg * 1000) + 200, desenhar)
+
     # ---- ações
     def alternar_mover():
         est["mover"] = not est["mover"]
+        est["atravessa"] = None
         aplicar_estilo(not est["mover"])
         caixa.configure(highlightbackground="#ffd166" if est["mover"] else "#2b3036")
         desenhar()
@@ -744,7 +930,7 @@ def rodar():
         desenhar()
 
     def apagar_nota(texto):
-        if est["mover"] and messagebox.askyesno("Apagar nota", f"Apagar a nota?\n\n{texto}"):
+        if messagebox.askyesno("Apagar nota", f"Apagar a nota?\n\n{texto}"):
             dados.remover_nota(est["zona"], texto)
             desenhar()
 
@@ -757,8 +943,11 @@ def rodar():
             desenhar()
 
     def zerar():
-        if messagebox.askyesno("Nova campanha", "Zerar tudo que foi marcado como feito?"):
-            dados.zerar_progresso()
+        quem = dados.atual or "personagem atual"
+        if messagebox.askyesno("Resetar progresso",
+                               f"Zerar todo o progresso de {quem}?\n\n"
+                               "Bônus recebidos daqui pra frente continuam sendo marcados sozinhos."):
+            dados.resetar()
             desenhar()
 
     def sair():
@@ -779,7 +968,7 @@ def rodar():
         m.add_command(label="Adicionar nota nesta zona", command=nota)
         m.add_command(label="Resumo do ato (pendências)", command=lambda: acao("resumo_ato"))
         m.add_command(label="Atualizar dados agora", command=lambda: acao("atualizar_dados"))
-        m.add_command(label="Zerar progresso (nova campanha)", command=zerar)
+        m.add_command(label="Resetar progresso do personagem atual", command=zerar)
         m.add_separator()
         m.add_command(label="Travar posição (sair do modo mover)", command=alternar_mover)
         m.add_command(label="Fechar overlay", command=sair)
@@ -788,7 +977,7 @@ def rodar():
     def em_thread(fn):
         threading.Thread(target=fn, daemon=True).start()
 
-    def acao(nome):
+    def acao(nome, *args):
         if nome == "mostrar_ocultar":
             est["visivel"] = not est["visivel"]
         elif nome == "modo_mover":
@@ -808,6 +997,10 @@ def rodar():
             os.startfile(DADOS_DIR)
         elif nome == "zerar":
             zerar()
+        elif nome == "escolher_char":
+            if dados.definir_atual(args[0]):
+                avisar(f"Personagem: {args[0]}")
+            desenhar()
         elif nome == "autostart":
             iniciar_com_windows(not iniciar_com_windows())
             if bandeja:
@@ -822,57 +1015,65 @@ def rodar():
             except Exception:
                 pass
 
-    # ---- laços
+    # ---- eventos
+    def tratar(ev, ao_vivo=True):
+        """Atualiza o estado da tela. Retorna True se precisa redesenhar."""
+        tipo = ev[0]
+        if tipo == "sessao":
+            est["nivel_char"] = None
+        elif tipo == "area":
+            est["area_id"], est["nivel_area"] = ev[1], ev[2]
+        elif tipo == "zona":
+            est["zona"], est["resumo"] = ev[1], False
+            if ao_vivo and (est["area_id"] or "").startswith("G"):  # só zonas de campanha
+                dados.registrar_nova(ev[1], est["area_id"], est["nivel_area"])
+        elif tipo == "nivel":
+            est["nivel_char"] = ev[2]
+        if tipo == "recompensa" and ao_vivo:
+            ult_txt, ult_t = est["ult_recompensa"]
+            est["ult_recompensa"] = (ev[1], time.time())
+            if ev[1] == ult_txt and time.time() - ult_t < 3:
+                return False
+        r = dados.evento(ev)
+        if ao_vivo and r:
+            if r[0] == "auto":
+                avisar(f"✔ Concluído: {r[1][1]['texto']} ({r[1][0]['zona']})", 10)
+            elif r[0] == "troca":
+                avisar(f"Personagem: {r[1]}")
+        return tipo in ("zona", "nivel", "recompensa", "personagem", "sessao")
+
     def processar_fila():
         mudou = False
         try:
             while True:
                 ev = fila.get_nowait()
                 tipo = ev[0]
-                if tipo == "area":
-                    est["area_id"], est["nivel_area"] = ev[1], ev[2]
-                elif tipo == "zona":
-                    est["zona"], est["resumo"] = ev[1], False
-                    zz = dados.zona(ev[1])
-                    if zz:
-                        est["ato"] = zz["ato"]
-                        est["n_visita"] += 1
-                        est["visitas"][norm(zz["zona"])] = est["n_visita"]
-                    if (est["area_id"] or "").startswith("G"):  # só zonas de campanha
-                        dados.registrar_nova(ev[1], est["area_id"], est["nivel_area"])
+                if tipo == "historico":
+                    for e in ev[1]:
+                        tratar(e, ao_vivo=False)
+                    dados.fim_historico()
+                    est["carregando"] = False
+                    if dados.atual:
+                        avisar(f"Personagem: {dados.atual}  ·  {len(dados.personagens())} no histórico", 6)
                     mudou = True
-                elif tipo == "nivel":
-                    est["char"], est["nivel_char"] = ev[1], ev[2]
-                    mudou = True
+                elif tipo in ("sessao", "area", "zona", "nivel", "personagem", "recompensa"):
+                    mudou |= tratar(ev)
                 elif tipo == "erro":
                     est["erro"] = ev[1]
                     mudou = True
                 elif tipo == "aviso":
-                    est["aviso"], est["aviso_ate"] = ev[1], time.time() + 8
-                    root.after(8200, desenhar)
+                    avisar(ev[1])
                     mudou = True
-                elif tipo == "recompensa":
-                    texto = ev[1]
-                    ult_txt, ult_t = est["ult_recompensa"]
-                    est["ult_recompensa"] = (texto, time.time())
-                    if texto == ult_txt and time.time() - ult_t < 3:
-                        continue  # mesma mensagem repetida
-                    r = dados.auto_marcar(texto, est["zona"], est["ato"], est["visitas"])
-                    if r:
-                        est["aviso"] = f"✔ Concluído: {r[1]['texto']} ({r[0]['zona']})"
-                        est["aviso_ate"] = time.time() + 10
-                        root.after(10200, desenhar)
-                        mudou = True
                 elif tipo == "dados_novos":
                     dados.recarregar()
                     mudou = True
                 elif tipo == "reiniciar":
                     subprocess.Popen([ev[1], "--apos-atualizacao"], close_fds=True,
-                                     creationflags=0x00000008 | 0x00000200)  # DETACHED | NEW_GROUP
+                                     creationflags=0x00000008 | 0x00000200)
                     sair()
                     return
                 elif tipo == "atalho":
-                    acao(ev[1])
+                    acao(*ev[1:])
         except queue.Empty:
             pass
         if mudou:
@@ -880,6 +1081,23 @@ def rodar():
         root.after(100, processar_fila)
 
     contador = {"n": 0}
+
+    def mouse_sobre_caixinha():
+        x, y = root.winfo_pointerxy()
+        for w in caixinhas:
+            try:
+                wx, wy = w.winfo_rootx(), w.winfo_rooty()
+                if wx - 3 <= x <= wx + w.winfo_width() + 3 and wy - 3 <= y <= wy + w.winfo_height() + 3:
+                    return True
+            except tk.TclError:
+                pass
+        return False
+
+    def laco_mouse():
+        """Só as caixinhas ☐ recebem clique; o resto do overlay deixa o clique passar."""
+        if not est["mover"]:
+            aplicar_estilo(not (est["alpha"] and mouse_sobre_caixinha()))
+        root.after(40, laco_mouse)
 
     def laco_visibilidade():
         quer = est["visivel"] and (cfg["sempre_visivel"] or est["mover"] or foco_no_jogo_ou_aqui())
@@ -894,12 +1112,12 @@ def rodar():
 
     root.update_idletasks()
     aplicar_estilo(True)
-    # reaplica para o Windows tirar o botão da barra de tarefas
-    root.withdraw()
+    root.withdraw()                    # reaplica para tirar o botão da barra de tarefas
     root.after(50, root.deiconify)
     desenhar()
     processar_fila()
     laco_visibilidade()
+    laco_mouse()
     root.protocol("WM_DELETE_WINDOW", sair)
     root.mainloop()
 

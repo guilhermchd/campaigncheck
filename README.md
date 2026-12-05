@@ -20,7 +20,6 @@ No jogo use **Tela cheia em janela** (Windowed Fullscreen).
 | F3 | modo mover (arrastar; duplo-clique marca item como feito; botão direito = menu) |
 | F4 | adicionar nota na zona atual |
 | F5 | resumo do que falta no ato |
-| F6 | marcar o próximo item como feito |
 
 Legenda: ★ pontos · ✚ buff · ◆ resistência · ◈ gema · ◇ suporte · ● item · ⇄ escolha · (?) = conferir no jogo
 
@@ -29,7 +28,15 @@ O jogo registra no `Client.txt` cada bônus permanente recebido (pontos de Weapo
 vida, mana, resistências, escolhas permanentes). O overlay lê essas mensagens e marca o item
 sozinho (aparece `✔ … · auto`). Quem decide qual item marcar é o campo `detectar` no `objetivos.json`.
 
-Drops (gemas, orbs, anéis) **não** aparecem no log: marque com F6 ou duplo-clique no modo mover.
+Drops (gemas, orbs, anéis) **não** aparecem no log: clique na caixinha ☐ do item.
+Só as caixinhas recebem clique (sem tirar o foco do jogo); o resto do overlay deixa o clique passar.
+
+## Personagens
+- Ao abrir, o programa relê o `Client.txt` inteiro e reconstrói o progresso automático de **cada personagem**.
+- O jogo só escreve o nome do personagem quando ele sobe de nível, recebe um bônus ou morre.
+  Até isso acontecer na sessão, o overlay usa um **palpite** (o personagem visto por último em área de nível parecido).
+  Para corrigir: ★ → **Personagem** → escolha o nome.
+- ★ → **Resetar progresso do personagem atual** zera as marcas dele.
 
 ## Atualizações
 - **Dados** (`objetivos.json`): o programa baixa deste repositório ao abrir e a cada 10 minutos.
