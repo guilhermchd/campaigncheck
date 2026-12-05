@@ -1,4 +1,8 @@
-# Overlay de Campanha — Path of Exile 2
+<img src="icone.png" width="96" align="right">
+
+# Wanderlust — overlay de campanha para Path of Exile 2
+
+*Ferramenta feita por fãs, sem relação com a Grinding Gear Games.*
 
 Overlay que mostra, por cima do jogo, tudo o que é garantido em cada zona da campanha:
 pontos de Weapon Set, buffs permanentes, resistências, Uncut Skill/Support/Spirit Gems,

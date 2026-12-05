@@ -1,6 +1,6 @@
 """
-Overlay de Campanha - Path of Exile 2
---------------------------------------
+Wanderlust — overlay de campanha para Path of Exile 2
+------------------------------------------------------
 Lê o Client.txt do jogo, descobre em qual zona você está e mostra por cima do
 jogo tudo o que é garantido ali (pontos de Weapon Set, buffs, gemas, itens...).
 
@@ -28,7 +28,8 @@ from datetime import datetime
 
 VERSAO = "dev"                      # o GitHub Actions troca pela tag (ex.: v1.2.0)
 REPO = "guilhermchd/campaigncheck"   # dono/repositório no GitHub
-NOME_APP = "OverlayCampanhaPoE2"
+NOME_APP = "OverlayCampanhaPoE2"   # interno: pasta de dados, .exe e trava de instância (não mudar)
+NOME_EXIBIDO = "Wanderlust"
 NOME_EXE = NOME_APP + ".exe"
 
 IS_WIN = sys.platform == "win32"
@@ -744,7 +745,7 @@ def criar_bandeja(fila, dados):
                                    checked=lambda _i, n=n: dados.atual == n)
 
     menu = pystray.Menu(
-        pystray.MenuItem(f"CampaignCheck ({VERSAO})", None, enabled=False),
+        pystray.MenuItem(f"{NOME_EXIBIDO} ({VERSAO})", None, enabled=False),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Mostrar / ocultar (F2)", acao("mostrar_ocultar"), default=True),
         pystray.MenuItem("Modo mover (F3)", acao("modo_mover")),
@@ -763,7 +764,7 @@ def criar_bandeja(fila, dados):
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Sair", acao("sair")),
     )
-    icone = pystray.Icon(NOME_APP, img, "CampaignCheck", menu)
+    icone = pystray.Icon(NOME_APP, img, NOME_EXIBIDO, menu)
     threading.Thread(target=icone.run, daemon=True).start()
     return icone
 
@@ -786,14 +787,14 @@ def rodar():
 
     carregar_fontes()
     root = tk.Tk()
-    root.title("CampaignCheck")
+    root.title(NOME_EXIBIDO)
     root.withdraw()
 
     caminho = PREVIEW or cfg.get("client_txt")
     if not caminho or not os.path.isfile(caminho):
         caminho = next((c for c in candidatos_client_txt() if os.path.isfile(c)), "")
     if not caminho:
-        messagebox.showinfo("CampaignCheck", "Não achei o Client.txt automaticamente.\n"
+        messagebox.showinfo(NOME_EXIBIDO, "Não achei o Client.txt automaticamente.\n"
                             "Selecione: pasta do jogo > logs > Client.txt")
         caminho = filedialog.askopenfilename(title="Selecione o Client.txt",
                                              filetypes=[("Client.txt", "Client.txt"), ("Todos", "*.*")])
@@ -1034,7 +1035,7 @@ def rodar():
         z = dados.zona(zona) if zona else None
         cab = quadro()
         ato = z["ato"] if z else dados.ctx["ato"]
-        lbl(romano(ato) if ato else "CampaignCheck", COR_ACENTO_TXT, fonte("titulo", 12), cab,
+        lbl(romano(ato) if ato else NOME_EXIBIDO, COR_ACENTO_TXT, fonte("titulo", 12), cab,
             lado="left")
         if est["nivel_area"]:
             lbl(f"Área {est['nivel_area']}", COR_SUB, fonte("texto", 12), cab, lado="right")
