@@ -1,6 +1,6 @@
 <img src="icone.png" width="96" align="right">
 
-# Wanderlust — overlay de campanha para Path of Exile 2
+# Wanderlust Helper — overlay de campanha para Path of Exile 2
 
 *Ferramenta feita por fãs, sem relação com a Grinding Gear Games.*
 
@@ -9,10 +9,10 @@ pontos de Weapon Set, buffs permanentes, resistências, Uncut Skill/Support/Spir
 orbs, anéis e baús especiais.
 
 ## Instalar
-1. Baixe o `OverlayCampanhaPoE2.exe` na página de **Releases** (lado direito do repositório).
+1. Baixe o `WanderlustHelper.exe` na página de **Releases** (lado direito do repositório).
 2. Coloque numa pasta sua (ex.: `Documentos\OverlayPoE2`) e abra.
    - Se o Windows mostrar "O Windows protegeu o computador": **Mais informações → Executar assim mesmo**.
-3. O programa fica em segundo plano: ícone de estrela ★ perto do relógio.
+3. O programa fica em segundo plano: ícone das sandálias perto do relógio.
    Clique com o botão direito nele para ver as opções (inclusive **Iniciar com o Windows**).
 
 No jogo use **Tela cheia em janela** (Windowed Fullscreen).
@@ -25,7 +25,7 @@ No jogo use **Tela cheia em janela** (Windowed Fullscreen).
 | F4 | adicionar nota na zona atual |
 | F5 | resumo do que falta no ato |
 
-Legenda: ★ pontos · ✚ buff · ◆ resistência · ◈ gema · ◇ suporte · ● item · ⇄ escolha · (?) = conferir no jogo
+Cores: dourado = pontos de Weapon Set · verde = buff · azul-claro = resistência · verde-água = gema · azul = gema de suporte · laranja = item · rosa = escolha · `?` = conferir no jogo
 
 ## Próximo passo
 Abaixo dos itens da zona aparece o próximo item pendente na ordem da campanha
@@ -38,7 +38,7 @@ o mesmo em qualquer idioma. Os códigos ficam no campo `ids` do `objetivos.json`
 faltam o programa aprende sozinho quando alguém joga em inglês (`ids_aprendidos.json`).
 
 ## Reportar erro / sugestão
-★ → **Reportar erro / dar sugestão** abre uma issue no GitHub já com versão, zona e classe preenchidas.
+ícone da bandeja → **Reportar erro / dar sugestão** abre uma issue no GitHub já com versão, zona e classe preenchidas.
 
 ## Checklist automático
 O jogo registra no `Client.txt` cada bônus permanente recebido (pontos de Weapon Set, Spirit,
@@ -52,9 +52,9 @@ Só as caixinhas recebem clique (sem tirar o foco do jogo); o resto do overlay d
 - Ao abrir, o programa relê o `Client.txt` inteiro e reconstrói o progresso automático de **cada personagem**.
 - O jogo só escreve o nome do personagem quando ele sobe de nível, recebe um bônus ou morre.
   Até isso acontecer na sessão, o overlay continua no último personagem identificado.
-  Para trocar na hora: ★ → **Personagem** → escolha o nome.
+  Para trocar na hora: ícone da bandeja → **Personagem** → escolha o nome.
 - Ao lado do nome aparece a classe, ou a ascensão quando o personagem já tiver uma.
-- ★ → **Resetar progresso do personagem atual** zera as marcas dele.
+- ícone da bandeja → **Resetar progresso do personagem atual** zera as marcas dele.
 
 ## Atualizações
 - **Dados** (`objetivos.json`): o programa baixa deste repositório ao abrir e a cada 10 minutos.
@@ -76,9 +76,9 @@ Na pasta `logo/`: `wanderlust.svg` (vetor de cor única: use `fill`/`currentColo
 recolorir) e PNGs com fundo transparente em dourado, brasa, branco e preto.
 
 ## Arquivos do usuário
-Ficam em `%APPDATA%\OverlayCampanhaPoE2` (menu da bandeja → *Abrir pasta de dados*):
+Ficam em `%APPDATA%\WanderlustHelper` (menu da bandeja → *Abrir pasta de dados*):
 `config.json`, `progresso.json`, `notas.json`, `zonas_novas.json` e `obs_objetivos.txt`.
 
 ## OBS
 A Captura de Jogo não mostra o overlay. Para o chat ver: fonte **Texto (GDI+)** → *Ler do arquivo* →
-`%APPDATA%\OverlayCampanhaPoE2\obs_objetivos.txt`.
+`%APPDATA%\WanderlustHelper\obs_objetivos.txt`.
