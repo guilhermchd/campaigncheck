@@ -1070,7 +1070,7 @@ def rodar():
         def ajustar(_e=None):
             """Altura = número de linhas depois da quebra; refeito quando a largura muda."""
             try:
-                n = t.count("1.0", "end-1c", "displaylines")
+                n = t.count("1.0", "end", "displaylines")   # até depois do fim = total de linhas
                 n = n[0] if isinstance(n, (tuple, list)) else n
                 n = max(1, int(n or 1))
                 if int(t.cget("height")) != n:
