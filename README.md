@@ -34,6 +34,11 @@ garantida. Fica no campo `objetivo` do `objetivos.json`.
 
 Nomes entre chaves no `objetivo` (`Matar {The Rust King}`) aparecem destacados em dourado.
 
+## Itens opcionais
+Itens que não são bônus permanentes e vêm de conteúdo opcional (boss opcional, baú, ritual,
+quest secundária) levam `"opcional": true` no `objetivos.json` e aparecem com **(Opcional)**.
+A linha **Próxima recompensa** ignora os opcionais.
+
 ## Rota e cidades
 A ordem das zonas de cada ato no `objetivos.json` é a **rota recomendada** (no Ato 2: Bone Pits →
 Keth → Valley of the Titans por último, por causa das relíquias e do nível da gema da Kabala;

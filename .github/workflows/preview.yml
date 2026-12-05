@@ -31,10 +31,10 @@ jobs:
           $env:CAMPAIGNCHECK_PREVIEW = "${{ github.workspace }}\tools\log_preview_redvale.txt"
           $env:CAMPAIGNCHECK_ESCALA = "0.75"
           python overlay.py
-          $pasta = "${{ github.workspace }}\preview-shots\cidade"
+          $pasta = "${{ github.workspace }}\preview-shots\grelwood"
           New-Item -ItemType Directory -Force $pasta | Out-Null
           $env:CAMPAIGNCHECK_SHOTS = $pasta
-          $env:CAMPAIGNCHECK_PREVIEW = "${{ github.workspace }}\tools\log_preview_cidade.txt"
+          $env:CAMPAIGNCHECK_PREVIEW = "${{ github.workspace }}\tools\log_preview_grelwood.txt"
           python overlay.py
           $env:CAMPAIGNCHECK_PREVIEW = "${{ github.workspace }}\tools\log_preview.txt"
           foreach ($e in @("0.75")) {

@@ -592,7 +592,8 @@ class Dados:
                   "gema": 2, "suporte": 2, "item": 3, "dica": 4, "nota": 5}
 
     def itens(self, nome):
-        """Itens da zona, bônus permanentes primeiro (depois desbloqueios, gemas, itens, dicas)."""
+        """Itens da zona: obrigatórios antes dos opcionais; dentro de cada grupo, bônus permanentes,
+        desbloqueios, gemas, itens e dicas."""
         saida = []
         chave_z, z = self._chave_zona(nome)
         if z:
@@ -601,7 +602,7 @@ class Dados:
         for txt in self.notas.get(chave_z, {}).get("notas", []):
             saida.append({"tipo": "nota", "texto": txt, "como": "",
                           "chave": f"{chave_z}|nota|{txt}"})
-        saida.sort(key=lambda it: self.PRIORIDADE.get(it.get("tipo"), 3))
+        saida.sort(key=lambda it: (bool(it.get("opcional")), self.PRIORIDADE.get(it.get("tipo"), 3)))
         return saida
 
     def zonas_do_ato(self, ato):
@@ -651,7 +652,8 @@ class Dados:
 
         def pendente(z):
             for it in self.itens(z["zona"]):
-                if it["tipo"] not in ("dica", "nota") and not self.feito(it["chave"]):
+                if it["tipo"] not in ("dica", "nota") and not it.get("opcional") \
+                        and not self.feito(it["chave"]):
                     return it
             return None
         for z in zs[idx + 1:]:
@@ -1042,8 +1044,11 @@ def rodar():
         if feito:
             lbl(it["texto"], COR_FEITO, fonte("texto", 15, "overstrike"), topo, larg, bg, lado="left")
         else:
-            lbl(it["texto"], cor, fonte("forte", 15), topo, larg - (24 if it.get("conferir") else 0),
-                bg, lado="left")
+            reserva = (e(24) if it.get("conferir") else 0) + (e(62) if it.get("opcional") else 0)
+            lbl(it["texto"], cor, fonte("forte", 15), topo, larg - reserva, bg, lado="left")
+            if it.get("opcional"):
+                lbl("(Opcional)", COR_SUB, fonte("texto", 11, "italic"), topo, 0, bg, lado="left",
+                    padx=(e(6), 0), pady=(e(3), 0), anchor="n")
             if it.get("conferir"):
                 q = lbl("?", COR_ACENTO_TXT, fonte("texto", 11), topo, 0, bg, lado="left",
                         padx=(e(6), 0), pady=(e(3), 0), anchor="n")
@@ -1054,7 +1059,7 @@ def rodar():
         if como:
             lbl(como, COR_FEITO_SUB if feito else COR_TEXTO, fonte("texto", 12, "italic"),
                 corpo, larg, bg)
-        return ("✔ " if feito else "☐ ") + it["texto"]
+        return ("✔ " if feito else "☐ ") + it["texto"] + (" (Opcional)" if it.get("opcional") else "")
 
     def texto_rico(pai, texto, cor, fnt, cor_nome=COR_OURO):
         """Texto com quebra de linha em que {Nomes} (bosses, itens, NPCs, zonas) mudam de cor."""

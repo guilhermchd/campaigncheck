@@ -53,7 +53,8 @@
     {
      "tipo": "gema",
      "texto": "Uncut Skill Gem (nv 1)",
-     "como": "Lootear o Mysterious Campsite"
+     "como": "Lootear o Mysterious Campsite",
+     "opcional": true
     }
    ]
   },
@@ -68,12 +69,14 @@
     {
      "tipo": "gema",
      "texto": "Uncut Skill Gem (nv 2)",
-     "como": "Drop do boss The Devourer"
+     "como": "Drop do boss The Devourer",
+     "opcional": true
     },
     {
      "tipo": "suporte",
      "texto": "Uncut Support Gem (nv 1) + 100 gold",
-     "como": "Recompensa ao reportar no acampamento"
+     "como": "Recompensa ao reportar no acampamento",
+     "opcional": true
     }
    ]
   },
@@ -91,18 +94,21 @@
     {
      "tipo": "item",
      "texto": "Frascos Médios de Vida e Mana",
-     "como": "Lootear a Aregane's Hut"
+     "como": "Lootear a Aregane's Hut",
+     "opcional": true
     },
     {
      "tipo": "suporte",
      "texto": "Uncut Support Gem (nv 1)",
-     "como": "Matar o rare que aparece na Aregane's Hut"
+     "como": "Matar o rare que aparece na Aregane's Hut",
+     "opcional": true
     },
     {
      "tipo": "gema",
      "texto": "Uncut Skill Gem (nv 2)",
      "como": "Matar The Brambleghast",
-     "conferir": true
+     "conferir": true,
+     "opcional": true
     }
    ]
   },
@@ -118,7 +124,8 @@
     {
      "tipo": "item",
      "texto": "Arma marcial T2",
-     "como": "Racks de armas refinadas (quarterstaff, hammer ou crossbow)"
+     "como": "Racks de armas refinadas (quarterstaff, hammer ou crossbow)",
+     "opcional": true
     },
     {
      "tipo": "gema",
@@ -140,7 +147,8 @@
     {
      "tipo": "suporte",
      "texto": "Uncut Support Gem (nv 1)",
-     "como": "Matar The Rotten Druid (opcional)"
+     "como": "Matar The Rotten Druid (opcional)",
+     "opcional": true
     }
    ]
   },
@@ -156,7 +164,8 @@
     {
      "tipo": "item",
      "texto": "Anel: Iron Ring ou Lazuli Ring (50/50)",
-     "como": "Lootear o túmulo do cemitério"
+     "como": "Lootear o túmulo do cemitério",
+     "opcional": true
     },
     {
      "tipo": "gema",
@@ -178,7 +187,8 @@
     {
      "tipo": "suporte",
      "texto": "Uncut Support Gem (nv 1) + item raro",
-     "como": "Lootear o Haunted Treasure e matar o rare que aparece"
+     "como": "Lootear o Haunted Treasure e matar o rare que aparece",
+     "opcional": true
     }
    ]
   },
@@ -214,13 +224,15 @@
     {
      "tipo": "suporte",
      "texto": "Uncut Support Gem (nv 1)",
-     "como": "Dryadic Ritual: matar as Dryads"
+     "como": "Dryadic Ritual: matar as Dryads",
+     "opcional": true
     },
     {
      "tipo": "gema",
      "texto": "Uncut Skill Gem (nv 4)",
      "como": "Complete Ritual Altar",
-     "conferir": true
+     "conferir": true,
+     "opcional": true
     }
    ]
   },
@@ -259,7 +271,8 @@
     {
      "tipo": "gema",
      "texto": "Uncut Skill Gem (nv 4)",
-     "como": "Matar o monstro que te embosca (Crop Circle)"
+     "como": "Matar o monstro que te embosca (Crop Circle)",
+     "opcional": true
     }
    ]
   },
@@ -280,7 +293,8 @@
     {
      "tipo": "item",
      "texto": "Artificer's Orb + Blank Lesser Rune",
-     "como": "Baú do ferreiro ao lado das Smithing Tools (Renly troca a runa por uma à escolha)"
+     "como": "Baú do ferreiro ao lado das Smithing Tools (Renly troca a runa por uma à escolha)",
+     "opcional": true
     },
     {
      "tipo": "gema",
@@ -310,7 +324,8 @@
     {
      "tipo": "suporte",
      "texto": "Uncut Support Gem (nv 1)",
-     "como": "The Gallows: clicar na corda do enforcado"
+     "como": "The Gallows: clicar na corda do enforcado",
+     "opcional": true
     }
    ]
   },
@@ -345,7 +360,8 @@
     {
      "tipo": "suporte",
      "texto": "Uncut Support Gem (T2)",
-     "como": "Lootear o Raided Camp"
+     "como": "Lootear o Raided Camp",
+     "opcional": true
     },
     {
      "tipo": "gema",
@@ -394,7 +410,8 @@
     {
      "tipo": "item",
      "texto": "Artificer's Orb",
-     "como": "Faridun War Chest — seguir a muralha externa (difícil de achar, não volte)"
+     "como": "Faridun War Chest — seguir a muralha externa (difícil de achar, não volte)",
+     "opcional": true
     }
    ]
   },
@@ -412,7 +429,8 @@
     {
      "tipo": "item",
      "texto": "Lesser Essence of Insulation",
-     "como": "Essência na zona"
+     "como": "Essência na zona",
+     "opcional": true
     }
    ]
   },
@@ -427,12 +445,14 @@
     {
      "tipo": "gema",
      "texto": "Uncut Skill Gem (nv 6)",
-     "como": "Lootear o Bellchest (baú raro)"
+     "como": "Lootear o Bellchest (baú raro)",
+     "opcional": true
     },
     {
      "tipo": "item",
      "texto": "Djinn Barya (nv 22)",
-     "como": "Matar Balbala, the Traitor — abre o Trial of the Sekhemas"
+     "como": "Matar Balbala, the Traitor — abre o Trial of the Sekhemas",
+     "opcional": true
     }
    ]
   },
@@ -456,12 +476,14 @@
     {
      "tipo": "suporte",
      "texto": "Uncut Support Gem (T2)",
-     "como": "Effigy (Fossilised Memorial)"
+     "como": "Effigy (Fossilised Memorial)",
+     "opcional": true
     },
     {
      "tipo": "item",
      "texto": "Gnawed Jawbone",
-     "como": "Abyss da zona"
+     "como": "Abyss da zona",
+     "opcional": true
     }
    ]
   },
@@ -498,12 +520,14 @@
     {
      "tipo": "gema",
      "texto": "Uncut Skill Gem (nv 6 ou 7)",
-     "como": "Drop da Kabala (nv 7 se fizer depois da Lost City)"
+     "como": "Drop da Kabala (nv 7 se fizer depois da Lost City)",
+     "opcional": true
     },
     {
      "tipo": "item",
      "texto": "Amuleto Mágico",
-     "como": "Underground Chest / Abandoned Prayer"
+     "como": "Underground Chest / Abandoned Prayer",
+     "opcional": true
     },
     {
      "tipo": "item",
@@ -523,12 +547,14 @@
     {
      "tipo": "gema",
      "texto": "Uncut Spirit Gem (nv 6 ou 7)",
-     "como": "Rare Sarcophagus / Golden Tomb (nv 7 se fizer depois de Keth)"
+     "como": "Rare Sarcophagus / Golden Tomb (nv 7 se fizer depois de Keth)",
+     "opcional": true
     },
     {
      "tipo": "item",
      "texto": "Joia Mágica",
-     "como": "Matar o Rare Beetle (Ninth Treasure of Keth)"
+     "como": "Matar o Rare Beetle (Ninth Treasure of Keth)",
+     "opcional": true
     }
    ]
   },
@@ -543,12 +569,14 @@
     {
      "tipo": "item",
      "texto": "Anel elemental (Ruby/Sapphire/Topaz) + Runa",
-     "como": "Elemental Offering"
+     "como": "Elemental Offering",
+     "opcional": true
     },
     {
      "tipo": "suporte",
      "texto": "Uncut Support Gem (T2)",
-     "como": "Suspicious Sarcophagus"
+     "como": "Suspicious Sarcophagus",
+     "opcional": true
     }
    ]
   },
@@ -569,7 +597,8 @@
     {
      "tipo": "item",
      "texto": "Lesser Essence of Enhancement",
-     "como": "Essência na zona"
+     "como": "Essência na zona",
+     "opcional": true
     },
     {
      "tipo": "dica",
@@ -589,7 +618,8 @@
     {
      "tipo": "item",
      "texto": "Lesser Iron Rune",
-     "como": "Na espada gigante da zona"
+     "como": "Na espada gigante da zona",
+     "opcional": true
     },
     {
      "tipo": "suporte",
@@ -614,12 +644,14 @@
     {
      "tipo": "item",
      "texto": "Artificer's Orb",
-     "como": "Corpo do The Unremembered"
+     "como": "Corpo do The Unremembered",
+     "opcional": true
     },
     {
      "tipo": "item",
      "texto": "Djinn Barya (nv 28)",
-     "como": "Matar os Watchful Twins (Barya reserva)"
+     "como": "Matar os Watchful Twins (Barya reserva)",
+     "opcional": true
     }
    ]
   },
@@ -634,7 +666,8 @@
     {
      "tipo": "suporte",
      "texto": "Uncut Support Gem (T2)",
-     "como": "Rare Urn (Hushed Urn)"
+     "como": "Rare Urn (Hushed Urn)",
+     "opcional": true
     }
    ]
   },
@@ -674,12 +707,14 @@
     {
      "tipo": "gema",
      "texto": "Uncut Skill Gem (nv 9)",
-     "como": "Matar Rootridge (Foul Ritual)"
+     "como": "Matar Rootridge (Foul Ritual)",
+     "opcional": true
     },
     {
      "tipo": "item",
      "texto": "Lesser Jeweller's Orb",
-     "como": "Baú da Orok Campfire (sempre dropa)"
+     "como": "Baú da Orok Campfire (sempre dropa)",
+     "opcional": true
     }
    ]
   },
@@ -715,7 +750,8 @@
      "tipo": "item",
      "texto": "Cinto raro (Rawhide ou Linen Belt)",
      "como": "Jungle Grave, depois de invocar a Servi",
-     "conferir": true
+     "conferir": true,
+     "opcional": true
     },
     {
      "tipo": "dica",
@@ -915,7 +951,8 @@
      "tipo": "gema",
      "texto": "Uncut Skill Gem",
      "como": "Drop do Mektul, the Forgemaster",
-     "conferir": true
+     "conferir": true,
+     "opcional": true
     }
    ]
   },
@@ -995,18 +1032,21 @@
     {
      "tipo": "item",
      "texto": "Lesser Jeweller's Orb",
-     "como": "Interagível na muralha externa"
+     "como": "Interagível na muralha externa",
+     "opcional": true
     },
     {
      "tipo": "item",
      "texto": "Greater Rune",
-     "como": "Matar o Blind Beast"
+     "como": "Matar o Blind Beast",
+     "opcional": true
     },
     {
      "tipo": "gema",
      "texto": "Uncut Skill Gem (nv 11/12) + Uncut Support Gem (nv 4)",
      "como": "Beast Pen",
-     "conferir": true
+     "conferir": true,
+     "opcional": true
     }
    ]
   },
@@ -1021,7 +1061,8 @@
     {
      "tipo": "item",
      "texto": "Anel de Topázio ou Rubi",
-     "como": "Matar o Golem de Fogo ou de Raio"
+     "como": "Matar o Golem de Fogo ou de Raio",
+     "opcional": true
     }
    ]
   },
@@ -1035,7 +1076,8 @@
      "tipo": "suporte",
      "texto": "Uncut Support Gem (nv 4)",
      "como": "Crab Cave",
-     "conferir": true
+     "conferir": true,
+     "opcional": true
     }
    ]
   },
@@ -1050,7 +1092,8 @@
     {
      "tipo": "item",
      "texto": "Amuleto raro com All-Resistance",
-     "como": "Pérola da Beckoning Clam — entregar ao Rog em Kingsmarch"
+     "como": "Pérola da Beckoning Clam — entregar ao Rog em Kingsmarch",
+     "opcional": true
     }
    ]
   },
@@ -1154,7 +1197,8 @@
     {
      "tipo": "item",
      "texto": "3 Regal Orbs OU 3 Exalted Orbs",
-     "como": "Morning Bell = Regals · Evening Bell = Exalts"
+     "como": "Morning Bell = Regals · Evening Bell = Exalts",
+     "opcional": true
     }
    ]
   },
@@ -1329,7 +1373,8 @@
     {
      "tipo": "item",
      "texto": "Item único grátis",
-     "como": "Falar com Elder Madox"
+     "como": "Falar com Elder Madox",
+     "opcional": true
     }
    ]
   }
