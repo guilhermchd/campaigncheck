@@ -49,13 +49,18 @@ jobs:
       - name: Gerar .exe
         if: steps.v.outputs.existe != 'true'
         run: >
-          pyinstaller --onefile --noconsole --name OverlayCampanhaPoE2
+          pyinstaller --onefile --noconsole --name WanderlustHelper
           --icon icone.ico
           --add-data "objetivos.json;."
           --add-data "icone.ico;."
           --add-data "fonts;fonts"
+          --add-data "logo;logo"
           --hidden-import pystray._win32
           overlay.py
+
+      - name: Cópia com o nome antigo (para versões até a v1.5 se atualizarem)
+        if: steps.v.outputs.existe != 'true'
+        run: copy dist\WanderlustHelper.exe dist\OverlayCampanhaPoE2.exe
 
       - name: Publicar release
         if: steps.v.outputs.existe != 'true'
@@ -63,5 +68,7 @@ jobs:
         with:
           tag_name: ${{ steps.v.outputs.versao }}
           target_commitish: ${{ github.sha }}
-          files: dist/OverlayCampanhaPoE2.exe
+          files: |
+            dist/WanderlustHelper.exe
+            dist/OverlayCampanhaPoE2.exe
           generate_release_notes: true

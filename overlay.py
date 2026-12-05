@@ -1,6 +1,6 @@
 """
-Overlay de Campanha - Path of Exile 2
---------------------------------------
+Wanderlust — overlay de campanha para Path of Exile 2
+------------------------------------------------------
 Lê o Client.txt do jogo, descobre em qual zona você está e mostra por cima do
 jogo tudo o que é garantido ali (pontos de Weapon Set, buffs, gemas, itens...).
 
@@ -28,8 +28,11 @@ from datetime import datetime
 
 VERSAO = "dev"                      # o GitHub Actions troca pela tag (ex.: v1.2.0)
 REPO = "guilhermchd/campaigncheck"   # dono/repositório no GitHub
-NOME_APP = "OverlayCampanhaPoE2"
+NOME_APP = "WanderlustHelper"        # pasta de dados, chave do "Iniciar com o Windows"
+NOME_EXIBIDO = "Wanderlust Helper"
 NOME_EXE = NOME_APP + ".exe"
+NOME_ANTIGO = "OverlayCampanhaPoE2"   # nome até a v1.5: migrado sozinho
+MUTEX = "Local\\OverlayCampanhaPoE2_mutex"   # mantido: versões antiga e nova não abrem juntas
 
 IS_WIN = sys.platform == "win32"
 CONGELADO = getattr(sys, "frozen", False)
@@ -50,7 +53,14 @@ except Exception:
 BASE = os.path.dirname(sys.executable if CONGELADO else os.path.abspath(__file__))
 RECURSOS = getattr(sys, "_MEIPASS", BASE)
 DADOS_DIR = os.path.join(os.environ.get("APPDATA") or BASE, NOME_APP)
+_DADOS_ANTIGO = os.path.join(os.environ.get("APPDATA") or BASE, NOME_ANTIGO)
+if not os.path.exists(DADOS_DIR) and os.path.isdir(_DADOS_ANTIGO):
+    try:
+        shutil.copytree(_DADOS_ANTIGO, DADOS_DIR)   # progresso, notas e config vêm junto
+    except OSError:
+        pass
 os.makedirs(DADOS_DIR, exist_ok=True)
+EXE_ATUAL = [sys.executable]                     # muda se o .exe for renomeado
 
 
 def D(nome):
@@ -218,7 +228,7 @@ def ja_esta_rodando(esperar=0.0):
         return False
     fim = time.time() + esperar
     while True:
-        h = kernel32.CreateMutexW(None, False, "Local\\" + NOME_APP + "_mutex")
+        h = kernel32.CreateMutexW(None, False, MUTEX)
         if ctypes.get_last_error() != 183:  # ERROR_ALREADY_EXISTS
             _MUTEX.append(h)
             return False
@@ -244,7 +254,7 @@ def iniciar_com_windows(ativar=None):
             except OSError:
                 return False
         if ativar:
-            winreg.SetValueEx(k, NOME_APP, 0, winreg.REG_SZ, f'"{sys.executable}"')
+            winreg.SetValueEx(k, NOME_APP, 0, winreg.REG_SZ, f'"{EXE_ATUAL[0]}"')
         else:
             try:
                 winreg.DeleteValue(k, NOME_APP)
@@ -253,9 +263,37 @@ def iniciar_com_windows(ativar=None):
         return ativar
 
 
+def migrar_exe():
+    """OverlayCampanhaPoE2.exe -> WanderlustHelper.exe (o Windows deixa renomear o .exe em uso)."""
+    if not (IS_WIN and CONGELADO):
+        return
+    atual = sys.executable
+    if os.path.basename(atual).lower() != (NOME_ANTIGO + ".exe").lower():
+        return
+    novo = os.path.join(os.path.dirname(atual), NOME_EXE)
+    if os.path.exists(novo):
+        return
+    try:
+        os.replace(atual, novo)
+        EXE_ATUAL[0] = novo
+    except OSError:
+        return
+    try:                                   # "Iniciar com o Windows" aponta para o nome novo
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, CHAVE_RUN, 0, winreg.KEY_ALL_ACCESS) as k:
+            try:
+                winreg.QueryValueEx(k, NOME_ANTIGO)
+                winreg.DeleteValue(k, NOME_ANTIGO)
+                winreg.SetValueEx(k, NOME_APP, 0, winreg.REG_SZ, f'"{novo}"')
+            except OSError:
+                pass
+    except OSError:
+        pass
+
+
 def limpar_versao_antiga():
     if CONGELADO:
-        velho = sys.executable + ".old"
+        velho = EXE_ATUAL[0] + ".old"
         for _ in range(10):
             try:
                 if os.path.exists(velho):
@@ -315,7 +353,7 @@ def atualizar_programa(fila, silencioso=True):
         fila.put(("aviso", f"Instalando versão {tag}…"))
         if len(dados) < 1_000_000:  # proteção contra download quebrado
             raise RuntimeError("download incompleto")
-        exe = sys.executable
+        exe = EXE_ATUAL[0]
         with open(exe + ".new", "wb") as f:
             f.write(dados)
         if os.path.exists(exe + ".old"):
@@ -744,7 +782,7 @@ def criar_bandeja(fila, dados):
                                    checked=lambda _i, n=n: dados.atual == n)
 
     menu = pystray.Menu(
-        pystray.MenuItem(f"CampaignCheck ({VERSAO})", None, enabled=False),
+        pystray.MenuItem(f"{NOME_EXIBIDO} ({VERSAO})", None, enabled=False),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Mostrar / ocultar (F2)", acao("mostrar_ocultar"), default=True),
         pystray.MenuItem("Modo mover (F3)", acao("modo_mover")),
@@ -763,7 +801,7 @@ def criar_bandeja(fila, dados):
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Sair", acao("sair")),
     )
-    icone = pystray.Icon(NOME_APP, img, "CampaignCheck", menu)
+    icone = pystray.Icon(NOME_APP, img, NOME_EXIBIDO, menu)
     threading.Thread(target=icone.run, daemon=True).start()
     return icone
 
@@ -772,6 +810,7 @@ def criar_bandeja(fila, dados):
 def rodar():
     if not PREVIEW and ja_esta_rodando(esperar=15 if "--apos-atualizacao" in sys.argv else 0):
         return
+    migrar_exe()
     limpar_versao_antiga()
     preparar_pasta_dados()
 
@@ -786,14 +825,14 @@ def rodar():
 
     carregar_fontes()
     root = tk.Tk()
-    root.title("CampaignCheck")
+    root.title(NOME_EXIBIDO)
     root.withdraw()
 
     caminho = PREVIEW or cfg.get("client_txt")
     if not caminho or not os.path.isfile(caminho):
         caminho = next((c for c in candidatos_client_txt() if os.path.isfile(c)), "")
     if not caminho:
-        messagebox.showinfo("CampaignCheck", "Não achei o Client.txt automaticamente.\n"
+        messagebox.showinfo(NOME_EXIBIDO, "Não achei o Client.txt automaticamente.\n"
                             "Selecione: pasta do jogo > logs > Client.txt")
         caminho = filedialog.askopenfilename(title="Selecione o Client.txt",
                                              filetypes=[("Client.txt", "Client.txt"), ("Todos", "*.*")])
@@ -834,6 +873,16 @@ def rodar():
     familias = set(tkfont.families(root))
     escala = max(0.7, cfg["tamanho_fonte"] / 11)
     W = max(int(cfg["largura"]), 380)          # largura do texto: cabe um nick de 23 letras
+
+    logo_img = None
+    try:                                         # silhueta dourada do logo para o cabeçalho
+        from PIL import Image, ImageTk
+        lado = round(22 * escala)
+        logo_img = ImageTk.PhotoImage(
+            Image.open(os.path.join(RECURSOS, "logo", "wanderlust-silhueta.png")).convert("RGBA")
+            .resize((lado, lado), Image.LANCZOS), master=root)
+    except Exception:
+        pass
 
     def fonte(tipo, px, *estilo):
         fam = {"titulo": FONTE_TITULO, "texto": FONTE_TEXTO, "forte": FONTE_FORTE}[tipo]
@@ -1034,7 +1083,11 @@ def rodar():
         z = dados.zona(zona) if zona else None
         cab = quadro()
         ato = z["ato"] if z else dados.ctx["ato"]
-        lbl(romano(ato) if ato else "CampaignCheck", COR_ACENTO_TXT, fonte("titulo", 12), cab,
+        if logo_img:
+            li = tk.Label(cab, image=logo_img, bg=COR_FUNDO, bd=0)
+            li.pack(side="left", padx=(0, 8))
+            ligar(li)
+        lbl(romano(ato) if ato else NOME_EXIBIDO, COR_ACENTO_TXT, fonte("titulo", 12), cab,
             lado="left")
         if est["nivel_area"]:
             lbl(f"Área {est['nivel_area']}", COR_SUB, fonte("texto", 12), cab, lado="right")
