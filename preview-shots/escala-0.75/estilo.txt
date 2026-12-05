@@ -18,3 +18,5 @@ inicio: toolwindow=True appwindow=False clique_atravessa=True nao_rouba_foco=Tru
 depois de esconder e mostrar: toolwindow=True appwindow=False clique_atravessa=True nao_rouba_foco=True
 inicio: toolwindow=True appwindow=False clique_atravessa=True nao_rouba_foco=True
 depois de esconder e mostrar: toolwindow=True appwindow=False clique_atravessa=True nao_rouba_foco=True
+inicio: toolwindow=True appwindow=False clique_atravessa=True nao_rouba_foco=True
+depois de esconder e mostrar: toolwindow=True appwindow=False clique_atravessa=True nao_rouba_foco=True
