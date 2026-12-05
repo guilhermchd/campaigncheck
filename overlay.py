@@ -826,6 +826,10 @@ def rodar():
     carregar_fontes()
     root = tk.Tk()
     root.title(NOME_EXIBIDO)
+    try:                               # nosso ícone em vez da pena do Tk (inclui as janelinhas de nota)
+        root.iconbitmap(default=os.path.join(RECURSOS, "icone.ico"))
+    except tk.TclError:
+        pass
     root.withdraw()
 
     caminho = PREVIEW or cfg.get("client_txt")
@@ -894,7 +898,8 @@ def rodar():
 
     # ---- estilo da janela no Windows
     def hwnd():
-        return user32.GetParent(root.winfo_id())
+        # a janela de nível mais alto que o Windows enxerga (é ela que ganha botão na barra)
+        return user32.GetAncestor(root.winfo_id(), 2)          # GA_ROOT
 
     GWL_EXSTYLE = -20
     LAYERED, TRANSP, TOOLWIN, APPWIN, NOACTIVATE = 0x80000, 0x20, 0x80, 0x40000, 0x08000000
@@ -911,6 +916,14 @@ def rodar():
         estilo = estilo | TRANSP if atravessa else estilo & ~TRANSP
         estilo = estilo & ~NOACTIVATE if est["mover"] else estilo | NOACTIVATE
         user32.SetWindowLongW(h, GWL_EXSTYLE, estilo)
+
+    def definir_alpha(a):
+        """Transparência direto pelo Windows. O "-alpha" do Tk regrava o estilo da janela
+        e apagava o clique-atravessa e o "fora da barra de tarefas"."""
+        if IS_WIN:
+            user32.SetLayeredWindowAttributes(hwnd(), 0, int(max(0.0, min(1.0, a)) * 255), 2)
+        else:
+            root.attributes("-alpha", a)
 
     def manter_no_topo():
         if IS_WIN:
@@ -1174,7 +1187,7 @@ def rodar():
     def nota():
         if not est["zona"]:
             return
-        root.attributes("-alpha", cfg["opacidade"])
+        definir_alpha(cfg["opacidade"])
         texto = simpledialog.askstring("Nova nota", f"Nota para {est['zona']}:", parent=root)
         if texto and texto.strip():
             dados.add_nota(est["zona"], texto.strip())
@@ -1367,17 +1380,26 @@ def rodar():
         quer = est["visivel"] and (cfg["sempre_visivel"] or est["mover"] or foco_no_jogo_ou_aqui())
         alpha = cfg["opacidade"] if quer else 0.0
         if alpha != est["alpha"]:
-            root.attributes("-alpha", alpha)
+            definir_alpha(alpha)
             est["alpha"] = alpha
         contador["n"] += 1
         if quer and contador["n"] % 8 == 0:
             manter_no_topo()
         root.after(250, laco_visibilidade)
 
+    def fora_da_barra():
+        """Janela de ferramenta: sem botão na barra de tarefas e fora do Alt+Tab."""
+        if not IS_WIN:
+            return
+        h = hwnd()
+        estilo = (user32.GetWindowLongW(h, GWL_EXSTYLE) | TOOLWIN) & ~APPWIN
+        user32.SetWindowLongW(h, GWL_EXSTYLE, estilo)
+        user32.ShowWindow(h, 0)        # SW_HIDE: o Windows só relê o estilo ao reexibir
+        user32.ShowWindow(h, 8)        # SW_SHOWNA: mostra sem roubar o foco do jogo
+
     root.update_idletasks()
     aplicar_estilo(True)
-    root.withdraw()                    # reaplica para tirar o botão da barra de tarefas
-    root.after(50, root.deiconify)
+    root.after(150, fora_da_barra)
     desenhar()
     processar_fila()
     laco_visibilidade()
@@ -1390,6 +1412,21 @@ def rodar():
             x, y = root.winfo_rootx(), root.winfo_rooty()
             ImageGrab.grab((x - 30, y - 30, x + root.winfo_width() + 30, y + root.winfo_height() + 30)
                            ).save(os.path.join(os.environ.get("CAMPAIGNCHECK_SHOTS", "."), nome))
+        def tela_toda():
+            from PIL import ImageGrab
+            ImageGrab.grab().save(os.path.join(os.environ.get("CAMPAIGNCHECK_SHOTS", "."), "0-tela.png"))
+            relatorio("inicio")
+
+        def relatorio(quando):
+            if IS_WIN:
+                ex = user32.GetWindowLongW(hwnd(), GWL_EXSTYLE)
+                with open(os.path.join(os.environ.get("CAMPAIGNCHECK_SHOTS", "."), "estilo.txt"), "a") as f:
+                    f.write(f"{quando}: toolwindow={bool(ex & TOOLWIN)} appwindow={bool(ex & APPWIN)} "
+                            f"clique_atravessa={bool(ex & TRANSP)} nao_rouba_foco={bool(ex & NOACTIVATE)}\n")
+        root.after(3000, tela_toda)
+        root.after(3200, lambda: acao("mostrar_ocultar"))      # some (transparência 0)
+        root.after(3700, lambda: acao("mostrar_ocultar"))      # volta
+        root.after(4300, lambda: relatorio("depois de esconder e mostrar"))
         root.after(5000, lambda: foto("1-zona.png"))
         root.after(5500, lambda: acao("modo_mover"))
         root.after(6500, lambda: foto("2-modo-mover.png"))
