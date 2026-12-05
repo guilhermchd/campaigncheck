@@ -63,6 +63,24 @@ jobs:
         if: steps.v.outputs.existe != 'true'
         run: copy dist\WanderlustHelper.exe dist\OverlayCampanhaPoE2.exe
 
+      - name: Notas da versão
+        if: steps.v.outputs.existe != 'true'
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash dist\WanderlustHelper.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  WanderlustHelper.exe" | Out-File -Encoding ascii dist\WanderlustHelper.exe.sha256
+          @"
+          ## Como instalar
+          **Baixe o ``WanderlustHelper.exe``** logo abaixo, em *Assets* (o ``OverlayCampanhaPoE2.exe`` é só para versões antigas se atualizarem).
+          Coloque numa pasta sua e abra. Se o Windows avisar, clique em **Mais informações → Executar assim mesmo**.
+          Quem já usa não precisa baixar: o programa se atualiza sozinho.
+
+          Instruções completas: https://github.com/${{ github.repository }}#readme
+
+          SHA-256: ``$h``
+
+          "@ | Out-File -Encoding utf8 notas.md
+
       - name: Publicar release
         if: steps.v.outputs.existe != 'true'
         uses: softprops/action-gh-release@v2
@@ -71,5 +89,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           files: |
             dist/WanderlustHelper.exe
+            dist/WanderlustHelper.exe.sha256
             dist/OverlayCampanhaPoE2.exe
+          body_path: notas.md
           generate_release_notes: true

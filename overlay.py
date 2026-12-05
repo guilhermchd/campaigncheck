@@ -12,6 +12,7 @@ Dados do usuário ficam em %APPDATA%\\WanderlustHelper:
   config.json, progresso.json, notas.json, zonas_novas.json, ids_aprendidos.json,
   objetivos.json (cópia baixada do repositório), icones/, obs_objetivos.txt
 """
+import hashlib
 import json
 import os
 import queue
@@ -361,9 +362,15 @@ def atualizar_programa(fila, silencioso=True):
                     fila.put(("aviso", f"Versão {tag} ainda está sendo gerada. Tente em alguns minutos."))
                 return
             raise
-        fila.put(("aviso", f"Instalando versão {tag}…"))
         if len(dados) < 1_000_000:  # proteção contra download quebrado
             raise RuntimeError("download incompleto")
+        try:                        # confere a impressão digital publicada junto com a versão
+            esperado = baixar(url + ".sha256").decode().split()[0].lower()
+        except urllib.error.HTTPError:
+            esperado = None         # versões antigas não publicavam o .sha256
+        if esperado and hashlib.sha256(dados).hexdigest() != esperado:
+            raise RuntimeError("o arquivo baixado não confere (download corrompido)")
+        fila.put(("aviso", f"Instalando versão {tag}…"))
         exe = EXE_ATUAL[0]
         with open(exe + ".new", "wb") as f:
             f.write(dados)
