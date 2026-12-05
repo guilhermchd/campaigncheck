@@ -22,6 +22,7 @@ import sys
 import threading
 import time
 import unicodedata
+import urllib.error
 import urllib.request
 from datetime import datetime
 
@@ -256,26 +257,32 @@ def atualizar_dados(fila, silencioso=True):
 
 
 def atualizar_programa(fila, silencioso=True):
-    """Baixa a release mais nova e reinicia. Só funciona no .exe."""
+    """Baixa a versão mais nova e reinicia. Só funciona no .exe.
+    Usa o VERSAO.txt do repositório e o link direto da release (sem a API do GitHub,
+    que tem limite de 60 consultas por hora por IP)."""
     if not CONGELADO:
         if not silencioso:
             fila.put(("aviso", "Atualização do programa só funciona no .exe"))
         return
     try:
-        info = json.loads(baixar(f"https://api.github.com/repos/{REPO}/releases/latest"))
-        tag = info.get("tag_name", "")
+        tag = baixar(f"https://raw.githubusercontent.com/{REPO}/main/VERSAO.txt").decode().strip()
         if versao_tupla(tag) <= versao_tupla(VERSAO):
             if not silencioso:
                 fila.put(("aviso", f"Você já está na versão mais nova ({VERSAO})"))
             return
-        asset = next((a for a in info.get("assets", []) if a["name"].lower() == NOME_EXE.lower()), None)
-        if not asset:
-            return
-        fila.put(("aviso", f"Baixando versão {tag}…"))
-        exe = sys.executable
-        dados = baixar(asset["browser_download_url"], timeout=120)
+        url = f"https://github.com/{REPO}/releases/download/{tag}/{NOME_EXE}"
+        try:
+            dados = baixar(url, timeout=120)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:          # a versão acabou de sair e o .exe ainda está sendo gerado
+                if not silencioso:
+                    fila.put(("aviso", f"Versão {tag} ainda está sendo gerada. Tente em alguns minutos."))
+                return
+            raise
+        fila.put(("aviso", f"Instalando versão {tag}…"))
         if len(dados) < 1_000_000:  # proteção contra download quebrado
             raise RuntimeError("download incompleto")
+        exe = sys.executable
         with open(exe + ".new", "wb") as f:
             f.write(dados)
         if os.path.exists(exe + ".old"):
