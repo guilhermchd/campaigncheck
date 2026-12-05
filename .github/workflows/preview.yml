@@ -1,0 +1,36 @@
+name: Pré-visualização do overlay
+
+# Abre o overlay num Windows com um log de teste, tira prints e salva na branch "preview".
+on:
+  push:
+    branches: [preview]
+
+permissions:
+  contents: write
+
+jobs:
+  prints:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow pystray keyboard
+      - name: Tirar prints
+        shell: pwsh
+        env:
+          CAMPAIGNCHECK_PREVIEW: ${{ github.workspace }}\tools\log_preview.txt
+          CAMPAIGNCHECK_SHOTS: ${{ github.workspace }}\preview-shots
+        run: |
+          New-Item -ItemType Directory -Force preview-shots | Out-Null
+          python overlay.py
+          Get-ChildItem preview-shots
+      - name: Salvar prints na branch
+        shell: pwsh
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f preview-shots
+          git commit -m "prints da pré-visualização"
+          git push

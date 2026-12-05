@@ -53,6 +53,7 @@ jobs:
           --icon icone.ico
           --add-data "objetivos.json;."
           --add-data "icone.ico;."
+          --add-data "fonts;fonts"
           --hidden-import pystray._win32
           overlay.py
 

@@ -33,6 +33,7 @@ NOME_EXE = NOME_APP + ".exe"
 
 IS_WIN = sys.platform == "win32"
 CONGELADO = getattr(sys, "frozen", False)
+PREVIEW = os.environ.get("CAMPAIGNCHECK_PREVIEW")   # só para gerar prints de teste no GitHub
 if IS_WIN:
     import ctypes
     from ctypes import wintypes
@@ -78,22 +79,54 @@ DEFAULT_CONFIG = {
     "minutos_entre_atualizacoes": 10,
 }
 
+# ---- tema "Brasa": ferro escuro + vermelho brasa; cores de item inspiradas no próprio PoE
 TIPOS = {
-    "pontos": ("★", "#ffd166"),
-    "buff": ("✚", "#06d6a0"),
-    "res": ("◆", "#4cc9f0"),
-    "gema": ("◈", "#c77dff"),
-    "suporte": ("◇", "#a0c4ff"),
-    "item": ("●", "#f4a261"),
-    "desbloqueio": ("⚒", "#e9ecef"),
-    "escolha": ("⇄", "#ff70a6"),
-    "dica": ("ℹ", "#adb5bd"),
-    "nota": ("✎", "#ffffff"),
+    "pontos": ("★", "#e8b563"),
+    "buff": ("✚", "#8fd18a"),
+    "res": ("◆", "#7db8f0"),
+    "gema": ("◈", "#3cc4bb"),        # verde-água das gemas do PoE
+    "suporte": ("◇", "#a5a5ff"),     # azul dos itens mágicos
+    "item": ("●", "#e3a35b"),
+    "desbloqueio": ("⚒", "#d8d2c8"),
+    "escolha": ("⇄", "#e58fb5"),
+    "dica": ("ℹ", "#8e8e96"),
+    "nota": ("✎", "#f1ece6"),
 }
-COR_FUNDO = "#101317"
-COR_FEITO = "#5c636a"
-COR_TITULO = "#ffffff"
-COR_SUB = "#8d99ae"
+COR_FUNDO = "#111113"
+COR_BORDA = "#2e2e33"
+COR_ACENTO = "#b8432c"       # faixa do topo
+COR_ACENTO_TXT = "#e0694c"
+COR_BRASA = "#d4553a"        # caixinha marcada, barra de progresso
+COR_OURO = "#e8b563"
+COR_TITULO = "#f1ece6"
+COR_TEXTO = "#a3a3ab"
+COR_SUB = "#8e8e96"
+COR_FEITO = "#77777f"
+COR_FEITO_SUB = "#66666e"
+COR_LINHA = "#18181b"
+COR_LINHA_FEITA = "#0b0b0c"
+COR_VAZIO = "#2a2a2f"
+COR_ERRO = "#ff6b6b"
+FONTE_TITULO, FONTE_TEXTO, FONTE_FORTE = "Marcellus SC", "Spectral", "Spectral SemiBold"
+
+
+def carregar_fontes():
+    """Registra as fontes embutidas só para este programa (sem instalar no Windows)."""
+    if not IS_WIN:
+        return
+    pasta = os.path.join(RECURSOS, "fonts")
+    try:
+        for nome in os.listdir(pasta):
+            if nome.lower().endswith((".ttf", ".otf")):
+                ctypes.windll.gdi32.AddFontResourceExW(os.path.join(pasta, nome), 0x10, 0)
+    except OSError:
+        pass
+
+
+def romano(ato):
+    """'Ato 1' -> 'Ato I'."""
+    nums = {"1": "I", "2": "II", "3": "III", "4": "IV", "5": "V", "6": "VI"}
+    return re.sub(r"\b([1-6])\b", lambda m: nums[m.group(1)], ato or "")
 
 
 # ----------------------------------------------------------------- utilidades
@@ -737,7 +770,7 @@ def criar_bandeja(fila, dados):
 
 # ------------------------------------------------------------------ janela
 def rodar():
-    if ja_esta_rodando(esperar=15 if "--apos-atualizacao" in sys.argv else 0):
+    if not PREVIEW and ja_esta_rodando(esperar=15 if "--apos-atualizacao" in sys.argv else 0):
         return
     limpar_versao_antiga()
     preparar_pasta_dados()
@@ -749,11 +782,12 @@ def rodar():
     cfg = {**DEFAULT_CONFIG, **cfg,
            "atalhos": {**DEFAULT_CONFIG["atalhos"], **cfg.get("atalhos", {})}}
 
+    carregar_fontes()
     root = tk.Tk()
     root.title("CampaignCheck")
     root.withdraw()
 
-    caminho = cfg.get("client_txt")
+    caminho = PREVIEW or cfg.get("client_txt")
     if not caminho or not os.path.isfile(caminho):
         caminho = next((c for c in candidatos_client_txt() if os.path.isfile(c)), "")
     if not caminho:
@@ -771,8 +805,12 @@ def rodar():
     parar = threading.Event()
     threading.Thread(target=thread_log, daemon=True,
                      args=(caminho, fila, LogParser(cfg["padroes_entrada"]), parar)).start()
-    threading.Thread(target=thread_atualizacoes, daemon=True, args=(cfg, fila, parar)).start()
-    bandeja = criar_bandeja(fila, dados)
+    if PREVIEW:
+        cfg["sempre_visivel"] = True
+        bandeja = None
+    else:
+        threading.Thread(target=thread_atualizacoes, daemon=True, args=(cfg, fila, parar)).start()
+        bandeja = criar_bandeja(fila, dados)
 
     est = {"zona": None, "area_id": None, "nivel_area": None, "nivel_char": None,
            "mover": False, "visivel": True, "resumo": False, "alpha": None, "erro": None,
@@ -782,14 +820,26 @@ def rodar():
 
     root.overrideredirect(True)
     root.attributes("-topmost", True)
-    root.configure(bg=COR_FUNDO)
+    root.configure(bg=COR_BORDA)
     root.geometry(f"+{cfg['posicao'][0]}+{cfg['posicao'][1]}")
-    caixa = tk.Frame(root, bg=COR_FUNDO, padx=12, pady=10,
-                     highlightthickness=1, highlightbackground="#2b3036")
-    caixa.pack(fill="both", expand=True)
+    faixa = tk.Frame(root, bg=COR_ACENTO, height=3)
+    faixa.pack(fill="x")
+    caixa = tk.Frame(root, bg=COR_FUNDO, padx=22, pady=14)
+    caixa.pack(fill="both", expand=True, padx=1, pady=(0, 1))
     root.deiconify()
 
-    F, T, W = cfg["fonte"], cfg["tamanho_fonte"], cfg["largura"]
+    import tkinter.font as tkfont
+    familias = set(tkfont.families(root))
+    escala = max(0.7, cfg["tamanho_fonte"] / 11)
+    W = max(int(cfg["largura"]), 380)          # largura do texto: cabe um nick de 23 letras
+
+    def fonte(tipo, px, *estilo):
+        fam = {"titulo": FONTE_TITULO, "texto": FONTE_TEXTO, "forte": FONTE_FORTE}[tipo]
+        if fam not in familias:                  # sem a fonte embutida: algo parecido
+            fam = "Georgia"
+            if tipo == "forte":
+                estilo = ("bold",) + estilo
+        return (fam, -round(px * escala)) + estilo
 
     # ---- estilo da janela no Windows
     def hwnd():
@@ -849,36 +899,120 @@ def rodar():
             w.bind(b, fn, add="+")
 
     # ---- desenho
-    def lbl(texto, cor=COR_TITULO, tam=T, peso="normal", pai=None, wrap=W):
-        w = tk.Label(pai or caixa, text=texto, fg=cor, bg=COR_FUNDO, font=(F, tam, peso),
-                     justify="left", anchor="w", wraplength=wrap)
-        w.pack(fill="x", anchor="w")
+    def lbl(texto, cor, fnt, pai=None, wrap=None, bg=COR_FUNDO, lado=None, **pack):
+        w = tk.Label(pai or caixa, text=texto, fg=cor, bg=bg, font=fnt, justify="left",
+                     anchor="w", wraplength=wrap if wrap is not None else W, padx=0, pady=0)
+        if lado:
+            w.pack(side=lado, anchor=pack.pop("anchor", "w"), **pack)
+        else:
+            w.pack(fill="x", anchor="w", **pack)
         ligar(w)
         return w
 
+    def quadro(pai=None, bg=COR_FUNDO, **pack):
+        f = tk.Frame(pai or caixa, bg=bg)
+        f.pack(fill="x", anchor="w", **pack)
+        ligar(f)
+        return f
+
+    def linha_personagem():
+        """Nick inteiro (até 23 letras) · classe. Se não couber, a classe desce de linha."""
+        f = quadro(pady=(2, 0))
+        nick = dados.atual or "personagem não identificado"
+        classe = dados.classe.get(dados.atual, "")
+        if est["nivel_char"]:
+            classe = f"{classe} nv {est['nivel_char']}".strip()
+        lbl(nick, COR_TEXTO, fonte("texto", 14), f, lado="left")
+        if classe:
+            fn = tkfont.Font(root=root, font=fonte("texto", 14))
+            cabe = fn.measure(f"{nick} · {classe}") <= W
+            alvo = f if cabe else quadro()
+            lbl(f" · {classe}" if cabe else classe, "#e7c3b5", fonte("texto", 14), alvo, lado="left")
+
+    def barra(feitos, total):
+        if not total:
+            return
+        c = tk.Canvas(caixa, width=W, height=5, bg=COR_FUNDO, highlightthickness=0)
+        c.pack(anchor="w", pady=(10, 0))
+        ligar(c)
+        if total <= 60:
+            gap = 2
+            larg = (W - gap * (total - 1)) / total
+            for i in range(total):
+                x = i * (larg + gap)
+                c.create_rectangle(x, 0, x + larg, 5, width=0,
+                                   fill=COR_BRASA if i < feitos else COR_VAZIO)
+        else:
+            c.create_rectangle(0, 0, W, 5, width=0, fill=COR_VAZIO)
+            c.create_rectangle(0, 0, W * feitos / total, 5, width=0, fill=COR_BRASA)
+        lbl(f"{feitos} de {total} no ato", COR_SUB, fonte("texto", 11), wrap=W).configure(anchor="e")
+
+    def caixinha(pai, bg, feito, cor, chave, texto_nota=None):
+        c = tk.Canvas(pai, width=20, height=20, bg=bg, highlightthickness=0, cursor="hand2")
+        c.pack(side="left", anchor="n", padx=(0, 10), pady=(2, 0))
+        if feito:
+            c.create_oval(2, 2, 18, 18, fill=COR_BRASA, outline=COR_BRASA)
+            c.create_line(6, 10.5, 9, 13.5, 14.5, 7, fill=COR_FUNDO, width=2)
+        else:
+            c.create_oval(3, 3, 17, 17, outline=cor, width=1.6)
+        c.bind("<Button-1>", lambda _e: (dados.alternar(chave), desenhar()))
+        if texto_nota is not None:
+            c.bind("<Button-3>", lambda _e: apagar_nota(texto_nota))
+        caixinhas.append(c)
+
     def linha_item(it):
-        icone, cor = TIPOS.get(it.get("tipo"), ("•", COR_TITULO))
+        _icone, cor = TIPOS.get(it.get("tipo"), ("•", COR_TITULO))
         feito = dados.feito(it["chave"])
-        linha = tk.Frame(caixa, bg=COR_FUNDO)
-        linha.pack(fill="x", anchor="w", pady=1)
-        ligar(linha)
-        cx = tk.Label(linha, text="☑" if feito else "☐", fg=COR_FEITO if feito else cor,
-                      bg=COR_FUNDO, font=(F, T + 4), cursor="hand2", padx=2)
-        cx.pack(side="left", anchor="n")
-        cx.bind("<Button-1>", lambda _e, ch=it["chave"]: (dados.alternar(ch), desenhar()))
-        if it["tipo"] == "nota":
-            cx.bind("<Button-3>", lambda _e, t=it["texto"]: apagar_nota(t))
-        caixinhas.append(cx)
-        corpo = tk.Frame(linha, bg=COR_FUNDO)
+        bg = COR_LINHA_FEITA if feito else COR_LINHA
+        linha = quadro(bg=bg, pady=(0, 4))
+        linha.configure(padx=10, pady=7)
+        caixinha(linha, bg, feito, cor, it["chave"], it["texto"] if it["tipo"] == "nota" else None)
+        corpo = tk.Frame(linha, bg=bg)
         corpo.pack(side="left", fill="x", expand=True)
         ligar(corpo)
-        texto = f"{icone} {it['texto']}" + ("  (?)" if it.get("conferir") else "")
+        topo = tk.Frame(corpo, bg=bg)
+        topo.pack(fill="x", anchor="w")
+        ligar(topo)
+        larg = W - 60
+        if feito:
+            lbl(it["texto"], COR_FEITO, fonte("texto", 15, "overstrike"), topo, larg, bg, lado="left")
+        else:
+            lbl(it["texto"], cor, fonte("forte", 15), topo, larg - (24 if it.get("conferir") else 0),
+                bg, lado="left")
+            if it.get("conferir"):
+                q = lbl("?", COR_ACENTO_TXT, fonte("texto", 11), topo, 0, bg, lado="left",
+                        padx=(6, 0), pady=(3, 0), anchor="n")
+                q.configure(padx=5, highlightthickness=1, highlightbackground="#6b2a1d")
+        como = it.get("como") or ""
         if feito and dados.feito_auto(it["chave"]):
-            texto += "  · auto"
-        lbl(texto, COR_FEITO if feito else cor, T, "normal" if feito else "bold", corpo, W - 34)
-        if it.get("como"):
-            lbl(it["como"], COR_FEITO if feito else COR_SUB, T - 2, pai=corpo, wrap=W - 34)
-        return texto
+            como = (como + " · " if como else "") + "detectado automaticamente"
+        if como:
+            lbl(como, COR_FEITO_SUB if feito else COR_TEXTO, fonte("texto", 12, "italic"),
+                corpo, larg, bg)
+        return ("✔ " if feito else "☐ ") + it["texto"]
+
+    def proximo_passo(zona, z):
+        px = dados.proximo(zona)
+        f = quadro(pady=(10, 0))
+        if not px:
+            if z:
+                lbl(f"✔ {romano(z['ato'])} completo", COR_OURO, fonte("forte", 14), f)
+            return None
+        lado, pz, pit = px
+        cor_seta = COR_ACENTO_TXT if lado == "frente" else "#ffb703"
+        c = tk.Canvas(f, width=24, height=14, bg=COR_FUNDO, highlightthickness=0)
+        c.pack(side="left", anchor="n", pady=(4, 0))
+        ligar(c)
+        c.create_line(1, 7, 17, 7, fill=cor_seta, width=1.6)
+        c.create_line(12, 2, 17, 7, 12, 12, fill=cor_seta, width=1.6)
+        prefixo = "" if lado == "frente" else "Ficou pra trás: "
+        nome = f"{prefixo}{pz['zona']} · "
+        fn = tkfont.Font(root=root, font=fonte("texto", 14))
+        lbl(nome, COR_TITULO if lado == "frente" else "#ffb703", fonte("texto", 14), f, lado="left",
+            anchor="n")
+        lbl(pit["texto"], COR_OURO, fonte("texto", 14), f, max(80, W - 30 - fn.measure(nome)),
+            lado="left", anchor="n")
+        return ("➜ " if lado == "frente" else "⚠ ") + nome + pit["texto"]
 
     def desenhar():
         for w in caixa.winfo_children():
@@ -886,87 +1020,76 @@ def rodar():
         caixinhas.clear()
         obs = []
         if dados.erro:
-            lbl("⚠ Erro no objetivos.json:", "#ff6b6b", T, "bold")
-            lbl(dados.erro, "#ff6b6b", T - 2)
+            lbl("Erro no objetivos.json: " + dados.erro, COR_ERRO, fonte("texto", 12), pady=(0, 6))
         if est["erro"]:
-            lbl(est["erro"], "#ff6b6b", T - 1)
+            lbl(est["erro"], COR_ERRO, fonte("texto", 12), pady=(0, 6))
         if est["carregando"]:
-            lbl("Lendo o histórico do jogo…", COR_SUB, T - 1)
+            lbl("Lendo o histórico do jogo…", COR_SUB, fonte("texto", 12, "italic"), pady=(0, 6))
         if est["aviso"] and time.time() < est["aviso_ate"]:
-            lbl(est["aviso"], "#06d6a0", T - 1)
+            lbl(est["aviso"], COR_OURO, fonte("texto", 12), pady=(0, 6))
 
         zona = est["zona"]
         z = dados.zona(zona) if zona else None
-        quem = dados.atual or "personagem não identificado"
-        if dados.atual in dados.classe:
-            quem += f" ({dados.classe[dados.atual]})"
-        info = [f"👤 {quem}"]
-        if est["nivel_char"]:
-            info.append(f"nv {est['nivel_char']}")
+        cab = quadro()
+        ato = z["ato"] if z else dados.ctx["ato"]
+        lbl(romano(ato) if ato else "CampaignCheck", COR_ACENTO_TXT, fonte("titulo", 12), cab,
+            lado="left")
         if est["nivel_area"]:
-            info.append(f"área nv {est['nivel_area']}")
+            lbl(f"Área {est['nivel_area']}", COR_SUB, fonte("texto", 12), cab, lado="right")
 
         if est["resumo"]:
-            ato = z["ato"] if z else dados.ctx["ato"]
-            lbl(f"Pendências — {ato or '?'}", COR_TITULO, T + 2, "bold")
-            lbl("   ·   ".join(info), COR_SUB, T - 2)
-            obs.append(f"Pendências — {ato or '?'}")
+            lbl(f"Pendências — {romano(ato) if ato else '?'}", COR_TITULO, fonte("titulo", 22))
+            linha_personagem()
+            obs.append(f"Pendências — {romano(ato) if ato else '?'}")
             algum = False
             for zz in dados.zonas_do_ato(ato) if ato else []:
                 pend = [i for i in dados.itens(zz["zona"])
-                        if not dados.feito(i["chave"]) and i["tipo"] != "dica"]
+                        if not dados.feito(i["chave"]) and i["tipo"] not in ("dica",)]
                 if pend:
                     algum = True
-                    lbl(zz["zona"], COR_SUB, T, "bold")
+                    lbl(zz["zona"], COR_TITULO, fonte("forte", 14), pady=(10, 2))
                     obs.append(zz["zona"])
                     for i in pend:
-                        ic, cor = TIPOS.get(i["tipo"], ("•", COR_TITULO))
-                        lbl(f"  {ic} {i['texto']}", cor, T - 1)
-                        obs.append(f"  {ic} {i['texto']}")
+                        _ic, cor = TIPOS.get(i["tipo"], ("•", COR_TITULO))
+                        lbl(f"•  {i['texto']}", cor, fonte("texto", 13))
+                        obs.append(f"  • {i['texto']}")
             if not algum:
-                lbl("Tudo feito neste ato! ✔", "#06d6a0", T)
+                lbl("Tudo feito neste ato!", COR_OURO, fonte("forte", 15), pady=(10, 0))
         elif not zona:
-            lbl("Aguardando você entrar numa zona…", COR_SUB, T)
+            lbl("Aguardando você entrar numa zona…", COR_TEXTO, fonte("texto", 15), pady=(6, 0))
+            linha_personagem()
         else:
-            titulo = f"{z['ato']} · {z['zona']}" if z else zona
-            lbl(titulo, COR_TITULO, T + 2, "bold")
-            obs.append(titulo)
+            titulo = z["zona"] if z else zona
+            lbl(titulo, COR_TITULO, fonte("titulo", 24))
+            obs.append(f"{romano(z['ato'])} · {titulo}" if z else titulo)
+            linha_personagem()
             if z:
-                f_, t_ = dados.contagem_ato(z["ato"])
-                info.append(f"{z['ato']}: {f_}/{t_}")
-            lbl("   ·   ".join(info), COR_SUB, T - 2)
+                barra(*dados.contagem_ato(z["ato"]))
             itens = dados.itens(zona)
+            lista = quadro(pady=(10, 0))
             if not z:
-                lbl("Zona sem dados (nova?) — F4 para anotar o que tem aqui", "#ffd166", T - 1)
-            if not itens and z:
-                lbl("Nada garantido aqui. Pode seguir em frente.", COR_SUB, T)
+                lbl("Zona sem dados (nova?) — F4 para anotar o que tem aqui.", COR_OURO,
+                    fonte("texto", 13), lista)
+            elif not itens:
+                lbl("Nada garantido aqui. Pode seguir em frente.", COR_TEXTO,
+                    fonte("texto", 14, "italic"), lista)
                 obs.append("Nada garantido aqui.")
             for it in itens:
                 t = linha_item(it)
                 obs.append(t + (f" — {it['como']}" if it.get("como") else ""))
-            px = dados.proximo(zona)
-            if px:
-                lado, pz, pit = px
-                if lado == "frente":
-                    txt = f"➜ Próximo: {pz['zona']} — {pit['texto']}"
-                    cor = "#8ecae6"
-                else:
-                    txt = f"⚠ Ficou pra trás: {pz['zona']} — {pit['texto']}"
-                    cor = "#ffb703"
-                tk.Frame(caixa, bg="#2b3036", height=1).pack(fill="x", pady=(6, 3))
-                lbl(txt, cor, T - 1, "bold")
-                obs.append(txt)
-            elif z:
-                lbl(f"✔ {z['ato']} completo!", "#06d6a0", T - 1, "bold")
+            t = proximo_passo(zona, z)
+            if t:
+                obs.append(t)
 
         if est["mover"]:
+            tk.Frame(caixa, bg=COR_BORDA, height=1).pack(fill="x", pady=(12, 6))
             a = cfg["atalhos"]
-            lbl(f"MODO MOVER — arraste para posicionar · botão direito = menu\n"
-                f"{a['mostrar_ocultar'].upper()} ocultar · {a['modo_mover'].upper()} travar · "
-                f"{a['nota'].upper()} nota · {a['resumo_ato'].upper()} resumo", "#ffd166", T - 3)
-            lbl("★ pontos  ✚ buff  ◆ resist.  ◈ gema  ◇ suporte  ● item  ⇄ escolha", COR_SUB, T - 3)
+            lbl("Modo mover — arraste para posicionar · botão direito: menu", COR_OURO,
+                fonte("texto", 11))
+            lbl(f"{a['mostrar_ocultar'].upper()} ocultar · {a['modo_mover'].upper()} travar · "
+                f"{a['nota'].upper()} nota · {a['resumo_ato'].upper()} resumo", COR_SUB, fonte("texto", 11))
             v = dados.obj.get("versao_dados")
-            lbl(f"Programa {VERSAO}" + (f" · Dados: {v}" if v else ""), COR_SUB, T - 3)
+            lbl(f"Programa {VERSAO}" + (f" · Dados: {v}" if v else ""), COR_SUB, fonte("texto", 11))
         try:
             with open(D("obs_objetivos.txt"), "w", encoding="utf-8") as f:
                 f.write("\n".join(obs))
@@ -982,7 +1105,7 @@ def rodar():
         est["mover"] = not est["mover"]
         est["atravessa"] = None
         aplicar_estilo(not est["mover"])
-        caixa.configure(highlightbackground="#ffd166" if est["mover"] else "#2b3036")
+        faixa.configure(bg=COR_OURO if est["mover"] else COR_ACENTO)
         desenhar()
 
     def nota():
@@ -1202,6 +1325,19 @@ def rodar():
     laco_visibilidade()
     laco_mouse()
     root.protocol("WM_DELETE_WINDOW", sair)
+    if PREVIEW:
+        def foto(nome):
+            from PIL import ImageGrab
+            root.update()
+            x, y = root.winfo_rootx(), root.winfo_rooty()
+            ImageGrab.grab((x - 30, y - 30, x + root.winfo_width() + 30, y + root.winfo_height() + 30)
+                           ).save(os.path.join(os.environ.get("CAMPAIGNCHECK_SHOTS", "."), nome))
+        root.after(5000, lambda: foto("1-zona.png"))
+        root.after(5500, lambda: acao("modo_mover"))
+        root.after(6500, lambda: foto("2-modo-mover.png"))
+        root.after(7000, lambda: (acao("modo_mover"), acao("resumo_ato")))
+        root.after(8000, lambda: foto("3-resumo.png"))
+        root.after(8500, sair)
     root.mainloop()
 
 
