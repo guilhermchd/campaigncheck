@@ -72,6 +72,7 @@ DEFAULT_CONFIG = {
     "titulo_janela_jogo": "Path of Exile 2",
     "sempre_visivel": False,
     "opacidade": 0.94,
+    "escala": 0.75,
     "fonte": "Segoe UI",
     "tamanho_fonte": 11,
     "largura": 380,
@@ -117,6 +118,7 @@ COR_LINHA = "#18181b"
 COR_LINHA_FEITA = "#0b0b0c"
 COR_VAZIO = "#2a2a2f"
 COR_ERRO = "#ff6b6b"
+COR_OBJETIVO = "#d9d0c5"     # objetivo da zona
 FONTE_TITULO, FONTE_TEXTO, FONTE_FORTE = "Marcellus SC", "Spectral", "Spectral SemiBold"
 
 
@@ -759,7 +761,7 @@ class Dados:
 
 
 # ------------------------------------------------------------ ícone da bandeja
-def criar_bandeja(fila, dados):
+def criar_bandeja(fila, dados, cfg):
     try:
         import pystray
         from PIL import Image
@@ -788,6 +790,11 @@ def criar_bandeja(fila, dados):
         pystray.MenuItem("Modo mover (F3)", acao("modo_mover")),
         pystray.MenuItem("Resumo do ato (F5)", acao("resumo_ato")),
         pystray.Menu.SEPARATOR,
+        pystray.MenuItem("Tamanho", pystray.Menu(*[
+            pystray.MenuItem(rot, acao("tamanho", v), radio=True,
+                             checked=lambda _i, v=v: abs(float(cfg.get("escala", 0.75)) - v) < 0.01)
+            for rot, v in (("Normal (100%)", 1.0), ("Compacto (85%)", 0.85),
+                           ("Pequeno (75%)", 0.75), ("Mínimo (65%)", 0.65))])),
         pystray.MenuItem("Personagem", pystray.Menu(menu_personagens)),
         pystray.MenuItem("Resetar progresso do personagem atual", acao("zerar")),
         pystray.Menu.SEPARATOR,
@@ -858,7 +865,7 @@ def rodar():
         bandeja = None
     else:
         threading.Thread(target=thread_atualizacoes, daemon=True, args=(cfg, fila, parar)).start()
-        bandeja = criar_bandeja(fila, dados)
+        bandeja = criar_bandeja(fila, dados, cfg)
 
     est = {"zona": None, "area_id": None, "nivel_area": None, "nivel_char": None,
            "mover": False, "visivel": True, "resumo": False, "alpha": None, "erro": None,
@@ -878,7 +885,7 @@ def rodar():
 
     faixa = tk.Frame(root, bg=COR_ACENTO, height=e(3))
     faixa.pack(fill="x")
-    caixa = tk.Frame(root, bg=COR_FUNDO, padx=e(22), pady=e(14))
+    caixa = tk.Frame(root, bg=COR_FUNDO, padx=e(20), pady=e(12))
     caixa.pack(fill="both", expand=True, padx=1, pady=(0, 1))
     root.deiconify()
 
@@ -987,39 +994,6 @@ def rodar():
         ligar(f)
         return f
 
-    def linha_personagem():
-        """Nick inteiro (até 23 letras) · classe. Se não couber, a classe desce de linha."""
-        f = quadro(pady=(2, 0))
-        nick = dados.atual or "personagem não identificado"
-        classe = dados.classe.get(dados.atual, "")
-        if est["nivel_char"]:
-            classe = f"{classe} nv {est['nivel_char']}".strip()
-        lbl(nick, COR_TEXTO, fonte("texto", 14), f, lado="left")
-        if classe:
-            fn = tkfont.Font(root=root, font=fonte("texto", 14))
-            cabe = fn.measure(f"{nick} · {classe}") <= W
-            alvo = f if cabe else quadro()
-            lbl(f" · {classe}" if cabe else classe, "#e7c3b5", fonte("texto", 14), alvo, lado="left")
-
-    def barra(feitos, total):
-        if not total:
-            return
-        hb = e(5)
-        c = tk.Canvas(caixa, width=W, height=hb, bg=COR_FUNDO, highlightthickness=0)
-        c.pack(anchor="w", pady=(e(10), 0))
-        ligar(c)
-        if total <= 60:
-            gap = 2
-            larg = (W - gap * (total - 1)) / total
-            for i in range(total):
-                x = i * (larg + gap)
-                c.create_rectangle(x, 0, x + larg, hb, width=0,
-                                   fill=COR_BRASA if i < feitos else COR_VAZIO)
-        else:
-            c.create_rectangle(0, 0, W, hb, width=0, fill=COR_VAZIO)
-            c.create_rectangle(0, 0, W * feitos / total, hb, width=0, fill=COR_BRASA)
-        lbl(f"{feitos} de {total} no ato", COR_SUB, fonte("texto", 11), wrap=W).configure(anchor="e")
-
     def caixinha(pai, bg, feito, cor, chave, texto_nota=None):
         k = escala
         c = tk.Canvas(pai, width=e(20), height=e(20), bg=bg, highlightthickness=0, cursor="hand2")
@@ -1039,8 +1013,8 @@ def rodar():
         _icone, cor = TIPOS.get(it.get("tipo"), ("•", COR_TITULO))
         feito = dados.feito(it["chave"])
         bg = COR_LINHA_FEITA if feito else COR_LINHA
-        linha = quadro(bg=bg, pady=(0, e(4)))
-        linha.configure(padx=e(10), pady=e(7))
+        linha = quadro(bg=bg, pady=(0, e(3)))
+        linha.configure(padx=e(10), pady=e(6))
         caixinha(linha, bg, feito, cor, it["chave"], it["texto"] if it["tipo"] == "nota" else None)
         corpo = tk.Frame(linha, bg=bg)
         corpo.pack(side="left", fill="x", expand=True)
@@ -1065,6 +1039,18 @@ def rodar():
             lbl(como, COR_FEITO_SUB if feito else COR_TEXTO, fonte("texto", 12, "italic"),
                 corpo, larg, bg)
         return ("✔ " if feito else "☐ ") + it["texto"]
+
+    def objetivo(z):
+        """Objetivo principal da zona, logo abaixo do título."""
+        f = quadro(pady=(e(4), 0))
+        k = escala
+        c = tk.Canvas(f, width=e(14), height=e(18), bg=COR_FUNDO, highlightthickness=0)
+        c.pack(side="left", anchor="n", pady=(e(2), 0))
+        ligar(c)
+        c.create_polygon(7 * k, 3 * k, 12 * k, 9 * k, 7 * k, 15 * k, 2 * k, 9 * k, fill=COR_ACENTO_TXT,
+                         outline="")
+        texto = z["objetivo"] + ("  (?)" if z.get("objetivo_conferir") else "")
+        lbl(texto, COR_OBJETIVO, fonte("texto", 14), f, W - e(20), lado="left", padx=(e(6), 0))
 
     def proximo_passo(zona, z):
         px = dados.proximo(zona)
@@ -1114,12 +1100,9 @@ def rodar():
             ligar(li)
         lbl(romano(ato) if ato else NOME_EXIBIDO, COR_ACENTO_TXT, fonte("titulo", 12), cab,
             lado="left")
-        if est["nivel_area"]:
-            lbl(f"Área {est['nivel_area']}", COR_SUB, fonte("texto", 12), cab, lado="right")
 
         if est["resumo"]:
             lbl(f"Pendências — {romano(ato) if ato else '?'}", COR_TITULO, fonte("titulo", 22))
-            linha_personagem()
             obs.append(f"Pendências — {romano(ato) if ato else '?'}")
             algum = False
             permanentes = ("pontos", "buff", "res", "escolha", "desbloqueio")
@@ -1144,24 +1127,22 @@ def rodar():
             if not algum:
                 lbl("Tudo feito neste ato!", COR_OURO, fonte("forte", 15), pady=(10, 0))
         elif not zona:
-            lbl("Aguardando você entrar numa zona…", COR_TEXTO, fonte("texto", 15), pady=(6, 0))
-            linha_personagem()
+            lbl("Aguardando você entrar numa zona…", COR_TEXTO, fonte("texto", 15), pady=(e(6), 0))
         else:
             titulo = z["zona"] if z else zona
             lbl(titulo, COR_TITULO, fonte("titulo", 24))
             obs.append(f"{romano(z['ato'])} · {titulo}" if z else titulo)
-            linha_personagem()
-            if z:
-                barra(*dados.contagem_ato(z["ato"]))
+            if z and z.get("objetivo"):
+                objetivo(z)
+                obs.append("Objetivo: " + z["objetivo"])
             itens = dados.itens(zona)
-            lista = quadro(pady=(e(10), 0))
+            lista = quadro(pady=(e(8), 0))
             if not z:
                 lbl("Zona sem dados (nova?) — F4 para anotar o que tem aqui.", COR_OURO,
                     fonte("texto", 13), lista)
             elif not itens:
-                lbl("Nada garantido aqui. Pode seguir em frente.", COR_TEXTO,
-                    fonte("texto", 14, "italic"), lista)
-                obs.append("Nada garantido aqui.")
+                lbl("Sem recompensas garantidas nesta zona.", COR_SUB,
+                    fonte("texto", 13, "italic"), lista)
             for it in itens:
                 t = linha_item(it)
                 obs.append(t + (f" — {it['como']}" if it.get("como") else ""))
@@ -1294,6 +1275,13 @@ def rodar():
         elif nome == "escolher_char":
             dados.definir_atual(args[0])
             desenhar()
+        elif nome == "tamanho":
+            cfg["escala"] = args[0]
+            salvar_json("config.json", cfg)
+            alvo = [EXE_ATUAL[0]] if CONGELADO else [sys.executable, os.path.abspath(__file__)]
+            subprocess.Popen(alvo + ["--apos-atualizacao"], close_fds=True,
+                             creationflags=(0x00000008 | 0x00000200) if IS_WIN else 0)
+            sair()
         elif nome == "autostart":
             iniciar_com_windows(not iniciar_com_windows())
             if bandeja:
