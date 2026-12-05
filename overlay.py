@@ -917,6 +917,14 @@ def rodar():
         estilo = estilo & ~NOACTIVATE if est["mover"] else estilo | NOACTIVATE
         user32.SetWindowLongW(h, GWL_EXSTYLE, estilo)
 
+    def definir_alpha(a):
+        """Transparência direto pelo Windows. O "-alpha" do Tk regrava o estilo da janela
+        e apagava o clique-atravessa e o "fora da barra de tarefas"."""
+        if IS_WIN:
+            user32.SetLayeredWindowAttributes(hwnd(), 0, int(max(0.0, min(1.0, a)) * 255), 2)
+        else:
+            root.attributes("-alpha", a)
+
     def manter_no_topo():
         if IS_WIN:
             user32.SetWindowPos(hwnd(), -1, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
@@ -1179,7 +1187,7 @@ def rodar():
     def nota():
         if not est["zona"]:
             return
-        root.attributes("-alpha", cfg["opacidade"])
+        definir_alpha(cfg["opacidade"])
         texto = simpledialog.askstring("Nova nota", f"Nota para {est['zona']}:", parent=root)
         if texto and texto.strip():
             dados.add_nota(est["zona"], texto.strip())
@@ -1372,7 +1380,7 @@ def rodar():
         quer = est["visivel"] and (cfg["sempre_visivel"] or est["mover"] or foco_no_jogo_ou_aqui())
         alpha = cfg["opacidade"] if quer else 0.0
         if alpha != est["alpha"]:
-            root.attributes("-alpha", alpha)
+            definir_alpha(alpha)
             est["alpha"] = alpha
         contador["n"] += 1
         if quer and contador["n"] % 8 == 0:
@@ -1407,13 +1415,18 @@ def rodar():
         def tela_toda():
             from PIL import ImageGrab
             ImageGrab.grab().save(os.path.join(os.environ.get("CAMPAIGNCHECK_SHOTS", "."), "0-tela.png"))
+            relatorio("inicio")
+
+        def relatorio(quando):
             if IS_WIN:
-                h = hwnd()
-                with open(os.path.join(os.environ.get("CAMPAIGNCHECK_SHOTS", "."), "estilo.txt"), "w") as f:
-                    ex = user32.GetWindowLongW(h, GWL_EXSTYLE)
-                    f.write(f"hwnd={h} exstyle={ex:#x} toolwindow={bool(ex & TOOLWIN)} "
-                            f"appwindow={bool(ex & APPWIN)} transparente={bool(ex & TRANSP)}\n")
+                ex = user32.GetWindowLongW(hwnd(), GWL_EXSTYLE)
+                with open(os.path.join(os.environ.get("CAMPAIGNCHECK_SHOTS", "."), "estilo.txt"), "a") as f:
+                    f.write(f"{quando}: toolwindow={bool(ex & TOOLWIN)} appwindow={bool(ex & APPWIN)} "
+                            f"clique_atravessa={bool(ex & TRANSP)} nao_rouba_foco={bool(ex & NOACTIVATE)}\n")
         root.after(4500, tela_toda)
+        root.after(4600, lambda: acao("mostrar_ocultar"))      # some (transparência 0)
+        root.after(4900, lambda: acao("mostrar_ocultar"))      # volta
+        root.after(5300, lambda: relatorio("depois de esconder e mostrar"))
         root.after(5000, lambda: foto("1-zona.png"))
         root.after(5500, lambda: acao("modo_mover"))
         root.after(6500, lambda: foto("2-modo-mover.png"))
