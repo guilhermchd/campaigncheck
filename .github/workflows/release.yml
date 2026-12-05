@@ -55,6 +55,7 @@ jobs:
           --add-data "icone.ico;."
           --add-data "fonts;fonts"
           --add-data "logo;logo"
+          --add-data "icones_embutidos;icones_embutidos"
           --hidden-import pystray._win32
           overlay.py
 
