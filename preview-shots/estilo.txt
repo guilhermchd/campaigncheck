@@ -1,1 +1,3 @@
 hwnd=131474 exstyle=0x80088 toolwindow=True appwindow=False transparente=False
+inicio: toolwindow=True appwindow=False clique_atravessa=True nao_rouba_foco=True
+depois de esconder e mostrar: toolwindow=True appwindow=False clique_atravessa=True nao_rouba_foco=True
