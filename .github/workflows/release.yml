@@ -1,8 +1,11 @@
 name: Gerar executável
 
+# Para lançar uma versão nova: mude o número no VERSAO.txt (ex.: v1.0.1) e faça commit.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["VERSAO.txt"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,21 +16,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Ler versão
+        id: v
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Get-Content VERSAO.txt -Raw).Trim()
+          "versao=$v" >> $env:GITHUB_OUTPUT
+          gh release view $v *> $null
+          if ($LASTEXITCODE -eq 0) { "existe=true" >> $env:GITHUB_OUTPUT; Write-Host "Release $v já existe, nada a fazer." }
+          else { "existe=false" >> $env:GITHUB_OUTPUT }
+          exit 0
+
       - uses: actions/setup-python@v5
+        if: steps.v.outputs.existe != 'true'
         with:
           python-version: "3.12"
 
       - name: Instalar dependências
+        if: steps.v.outputs.existe != 'true'
         run: pip install -r requirements.txt
 
       - name: Gravar a versão no programa
+        if: steps.v.outputs.existe != 'true'
         shell: pwsh
         run: |
           $c = Get-Content overlay.py -Raw -Encoding UTF8
-          $c = $c.Replace('VERSAO = "dev"', 'VERSAO = "${{ github.ref_name }}"')
+          $c = $c.Replace('VERSAO = "dev"', 'VERSAO = "${{ steps.v.outputs.versao }}"')
           [IO.File]::WriteAllText("$PWD\overlay.py", $c, (New-Object Text.UTF8Encoding $false))
 
       - name: Gerar .exe
+        if: steps.v.outputs.existe != 'true'
         run: >
           pyinstaller --onefile --noconsole --name OverlayCampanhaPoE2
           --icon icone.ico
@@ -37,7 +57,10 @@ jobs:
           overlay.py
 
       - name: Publicar release
+        if: steps.v.outputs.existe != 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.v.outputs.versao }}
+          target_commitish: ${{ github.sha }}
           files: dist/OverlayCampanhaPoE2.exe
           generate_release_notes: true

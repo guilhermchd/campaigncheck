@@ -27,7 +27,7 @@ Legenda: ★ pontos · ✚ buff · ◆ resistência · ◈ gema · ◇ suporte �
 ## Atualizações
 - **Dados** (`objetivos.json`): o programa baixa deste repositório ao abrir e a cada 10 minutos.
   Basta editar o `objetivos.json` aqui no GitHub.
-- **Programa**: ao criar uma tag `vX.Y.Z`, o GitHub Actions gera o `.exe` e publica uma Release.
+- **Programa**: ao mudar o número no `VERSAO.txt` (ex.: `v1.0.1`), o GitHub Actions gera o `.exe` e publica uma Release.
   O overlay baixa a versão nova sozinho na próxima vez que abrir.
 
 ## Arquivos do usuário
