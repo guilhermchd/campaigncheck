@@ -310,11 +310,11 @@ class LogParser:
     RE_PID = re.compile(r"\[\w+ Client (\d+)\]")
     RE_GERA = re.compile(r'Generating level (\d+) area "([^"]+)"')
     RE_CENA = re.compile(r"\[SCENE\] Set Source \[(.+?)\]\s*$")
-    RE_IGNORAR = re.compile(r"^\(.*\)$|^Act \d+$|^Interlude|^Atlas$", re.I)
-    RE_NIVEL = re.compile(r"\] : (\S+) \(([^)]+)\) is now level (\d+)")
-    RE_RECEBEU = re.compile(r"\] : (\S+) has received (.+?)\.?\s*$")
-    RE_VOCE = re.compile(r"\] : You have received (.+?)\.?\s*$")
-    RE_MORREU = re.compile(r"\] : (\S+) has been slain\.")
+    RE_IGNORAR = re.compile(r"^\(.*\)$|^(Act|Ato) \d+$|^Interl[uú]d|^Atlas$", re.I)
+    # Inglês (confirmado no log) e português (provável — conferir num log em PT-BR)
+    RE_NIVEL = re.compile(r"\] : (\S+) \(([^)]+)\) (?:is now level|(?:agora )?(?:est[aá] )?(?:no|subiu para o) n[ií]vel) (\d+)")
+    RE_RECEBEU = re.compile(r"\] : (\S+) (?:has received|recebeu) (.+?)\.?\s*$")
+    RE_VOCE = re.compile(r"\] : (?:You have received|Voc[eê] recebeu) (.+?)\.?\s*$")
     RE_COLCHETE = re.compile(r"\[(?:[^|\]]*\|)?([^\]]+)\]")
 
     def __init__(self, padroes):
@@ -344,16 +344,13 @@ class LogParser:
         if m:
             return evs + [("personagem", m.group(1)),
                           ("nivel", m.group(1), int(m.group(3)), m.group(2))]
+        m = self.RE_VOCE.search(linha)          # antes do RE_RECEBEU ("Você recebeu")
+        if m:
+            return evs + [("recompensa", self.RE_COLCHETE.sub(r"\1", m.group(1)), ts)]
         m = self.RE_RECEBEU.search(linha)
         if m:
             return evs + [("personagem", m.group(1)),
                           ("recompensa", self.RE_COLCHETE.sub(r"\1", m.group(2)), ts)]
-        m = self.RE_VOCE.search(linha)
-        if m:
-            return evs + [("recompensa", self.RE_COLCHETE.sub(r"\1", m.group(1)), ts)]
-        m = self.RE_MORREU.search(linha)
-        if m:
-            return evs + [("personagem", m.group(1))]
         for r in self.re_entrada:
             m = r.search(linha)
             if m:
@@ -428,10 +425,32 @@ class Dados:
             prog = {"versao": 2, "atual": None,
                     "personagens": {SEM_NOME: {"manual": sorted(antigos)}} if antigos else {}}
         self.prog = prog
+        self.aprendidos, _ = carregar_json("ids_aprendidos.json", {})
         self.indice = {}
+        self.indice_id = {}               # código interno da área (igual em todo idioma) -> zona
         for z in self.obj.get("zonas", []):
             for nome in [z.get("zona", "")] + z.get("aliases", []):
                 self.indice[norm(nome)] = z
+            for i in z.get("ids", []):
+                self.indice_id[i] = z
+        for i, nome in self.aprendidos.items():
+            z = self.zona(nome)
+            if z and i not in self.indice_id:
+                self.indice_id[i] = z
+
+    def resolver(self, nome, area_id):
+        """Nome canônico (inglês) da zona. Tenta pelo código da área primeiro, que funciona
+        com o jogo em qualquer idioma; depois pelo nome. Aprende códigos novos sozinho."""
+        z = self.indice_id.get(area_id) if area_id else None
+        if z:
+            return z["zona"]
+        z = self.zona(nome)
+        if z and area_id and area_id[:1] in "GP" and area_id not in self.aprendidos:
+            self.aprendidos[area_id] = z["zona"]
+            self.indice_id[area_id] = z
+            if self.ao_vivo:
+                salvar_json("ids_aprendidos.json", self.aprendidos)
+        return z["zona"] if z else nome
 
     def salvar(self):
         salvar_json("progresso.json", self.prog)
@@ -478,6 +497,7 @@ class Dados:
         self.ao_vivo = True
         self.mesclar_sem_nome()
         self.salvar()
+        salvar_json("ids_aprendidos.json", self.aprendidos)
 
     def resetar(self, char=None, ts=None):
         r = self.reg(char)
@@ -536,6 +556,35 @@ class Dados:
                 r["manual"].append(chave)
         self.salvar()
 
+    def proximo(self, zona_atual):
+        """Próximo item pendente na ordem da campanha (ordem do objetivos.json).
+        Retorna ("frente"|"atras", zona, item) ou None. "atras" = ficou para trás."""
+        ato = self.ctx["ato"]
+        if not ato:
+            return None
+        zs = self.zonas_do_ato(ato)
+        z_at = self.zona(zona_atual) if zona_atual else None
+        if z_at in zs:
+            idx = zs.index(z_at)
+        else:                              # na cidade: usa a última zona visitada do ato
+            vis = [(self.ctx["visitas"].get(norm(z["zona"]), -1), i) for i, z in enumerate(zs)]
+            idx = max(vis)[1] if vis and max(vis)[0] >= 0 else -1
+
+        def pendente(z):
+            for it in self.itens(z["zona"]):
+                if it["tipo"] not in ("dica", "nota") and not self.feito(it["chave"]):
+                    return it
+            return None
+        for z in zs[idx + 1:]:
+            it = pendente(z)
+            if it:
+                return ("frente", z, it)
+        for z in zs[:max(idx, 0)]:
+            it = pendente(z)
+            if it:
+                return ("atras", z, it)
+        return None
+
     def contagem_ato(self, ato):
         total = feitos = 0
         for z in self.zonas_do_ato(ato):
@@ -551,13 +600,15 @@ class Dados:
         """Processa um evento do log. Retorna (tipo, info) quando algo visível acontece."""
         c = self.ctx
         tipo = ev[0]
-        if tipo == "sessao":
+        if tipo == "area":
+            c["area_id"] = ev[1]
+        elif tipo == "sessao":
             c["seg_char"], c["pendentes"] = None, []
         elif tipo == "nivel":
             self.classe[ev[1]] = ev[3]
         elif tipo == "zona":
-            c["zona"] = ev[1]
-            z = self.zona(ev[1])
+            c["zona"] = self.resolver(ev[1], c.get("area_id"))
+            z = self.zona(c["zona"])
             if z:
                 c["ato"] = z["ato"]
                 c["n"] += 1
@@ -668,6 +719,8 @@ def criar_bandeja(fila, dados):
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Personagem", pystray.Menu(menu_personagens)),
         pystray.MenuItem("Resetar progresso do personagem atual", acao("zerar")),
+        pystray.Menu.SEPARATOR,
+        pystray.MenuItem("Reportar erro / dar sugestão", acao("reportar")),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Atualizar dados agora", acao("atualizar_dados")),
         pystray.MenuItem("Verificar nova versão", acao("atualizar_programa")),
@@ -891,6 +944,20 @@ def rodar():
             for it in itens:
                 t = linha_item(it)
                 obs.append(t + (f" — {it['como']}" if it.get("como") else ""))
+            px = dados.proximo(zona)
+            if px:
+                lado, pz, pit = px
+                if lado == "frente":
+                    txt = f"➜ Próximo: {pz['zona']} — {pit['texto']}"
+                    cor = "#8ecae6"
+                else:
+                    txt = f"⚠ Ficou pra trás: {pz['zona']} — {pit['texto']}"
+                    cor = "#ffb703"
+                tk.Frame(caixa, bg="#2b3036", height=1).pack(fill="x", pady=(6, 3))
+                lbl(txt, cor, T - 1, "bold")
+                obs.append(txt)
+            elif z:
+                lbl(f"✔ {z['ato']} completo!", "#06d6a0", T - 1, "bold")
 
         if est["mover"]:
             a = cfg["atalhos"]
@@ -967,10 +1034,26 @@ def rodar():
         m.add_command(label="Resumo do ato (pendências)", command=lambda: acao("resumo_ato"))
         m.add_command(label="Atualizar dados agora", command=lambda: acao("atualizar_dados"))
         m.add_command(label="Resetar progresso do personagem atual", command=zerar)
+        m.add_command(label="Reportar erro / dar sugestão", command=reportar)
         m.add_separator()
         m.add_command(label="Travar posição (sair do modo mover)", command=alternar_mover)
         m.add_command(label="Fechar overlay", command=sair)
         m.tk_popup(e.x_root, e.y_root)
+
+    def reportar():
+        import urllib.parse
+        import webbrowser
+        z = dados.zona(est["zona"]) if est["zona"] else None
+        classe = dados.classe.get(dados.atual, "?") if dados.atual else "?"
+        corpo = (f"**Versão:** {VERSAO}\n"
+                 f"**Zona:** {est['zona'] or '-'} ({z['ato'] if z else 'sem dados'})"
+                 f" · código {est['area_id'] or '-'} · nível {est['nivel_area'] or '-'}\n"
+                 f"**Classe:** {classe}\n\n"
+                 "**Tipo:** erro / sugestão (apague o que não for)\n\n"
+                 "**Descreva aqui:**\n\n")
+        url = (f"https://github.com/{REPO}/issues/new?"
+               + urllib.parse.urlencode({"title": f"[{est['zona'] or 'Geral'}] ", "body": corpo}))
+        webbrowser.open(url)
 
     def em_thread(fn):
         threading.Thread(target=fn, daemon=True).start()
@@ -995,6 +1078,8 @@ def rodar():
             os.startfile(DADOS_DIR)
         elif nome == "zerar":
             zerar()
+        elif nome == "reportar":
+            reportar()
         elif nome == "escolher_char":
             if dados.definir_atual(args[0]):
                 avisar(f"Personagem: {args[0]}")
@@ -1021,10 +1106,6 @@ def rodar():
             est["nivel_char"] = None
         elif tipo == "area":
             est["area_id"], est["nivel_area"] = ev[1], ev[2]
-        elif tipo == "zona":
-            est["zona"], est["resumo"] = ev[1], False
-            if ao_vivo and (est["area_id"] or "").startswith("G"):  # só zonas de campanha
-                dados.registrar_nova(ev[1], est["area_id"], est["nivel_area"])
         elif tipo == "nivel":
             est["nivel_char"] = ev[2]
         if tipo == "recompensa" and ao_vivo:
@@ -1033,6 +1114,10 @@ def rodar():
             if ev[1] == ult_txt and time.time() - ult_t < 3:
                 return False
         r = dados.evento(ev)
+        if tipo == "zona":
+            est["zona"], est["resumo"] = dados.ctx["zona"], False   # nome já resolvido pelo código
+            if ao_vivo and (est["area_id"] or "")[:1] in ("G", "P"):  # só zonas de campanha
+                dados.registrar_nova(est["zona"], est["area_id"], est["nivel_area"])
         if ao_vivo and r:
             if r[0] == "auto":
                 avisar(f"✔ Concluído: {r[1][1]['texto']} ({r[1][0]['zona']})", 10)

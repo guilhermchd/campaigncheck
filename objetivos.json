@@ -16,12 +16,15 @@
    "ato": "Ato 1",
    "zona": "Clearfell",
    "aliases": [],
+   "ids": [
+    "G1_2"
+   ],
    "itens": [
     {
      "tipo": "res",
      "texto": "+10% Resistência a Frio",
      "como": "Matar Beira of the Rotten Pack",
-     "detectar": "Cold Resistance"
+     "detectar": "Cold Resistance|Resist[eê]ncia a Frio"
     },
     {
      "tipo": "gema",
@@ -55,6 +58,9 @@
    "aliases": [
     "Grelwood"
    ],
+   "ids": [
+    "G1_4"
+   ],
    "itens": [
     {
      "tipo": "item",
@@ -78,6 +84,9 @@
    "ato": "Ato 1",
    "zona": "The Red Vale",
    "aliases": [],
+   "ids": [
+    "G1_5"
+   ],
    "itens": [
     {
      "tipo": "item",
@@ -96,6 +105,9 @@
    "ato": "Ato 1",
    "zona": "The Grim Tangle",
    "aliases": [],
+   "ids": [
+    "G1_6"
+   ],
    "itens": [
     {
      "tipo": "suporte",
@@ -108,6 +120,9 @@
    "ato": "Ato 1",
    "zona": "Cemetery of the Eternals",
    "aliases": [],
+   "ids": [
+    "G1_7"
+   ],
    "itens": [
     {
      "tipo": "item",
@@ -126,6 +141,9 @@
    "ato": "Ato 1",
    "zona": "Tomb of the Consort",
    "aliases": [],
+   "ids": [
+    "G1_9"
+   ],
    "itens": [
     {
      "tipo": "suporte",
@@ -140,12 +158,15 @@
    "aliases": [
     "Hunting Grounds"
    ],
+   "ids": [
+    "G1_11"
+   ],
    "itens": [
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
      "como": "Matar The Crowbell (dropa o livro)",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     },
     {
      "tipo": "suporte",
@@ -164,12 +185,15 @@
    "ato": "Ato 1",
    "zona": "Freythorn",
    "aliases": [],
+   "ids": [
+    "G1_12"
+   ],
    "itens": [
     {
      "tipo": "buff",
      "texto": "+30 Spirit + Uncut Spirit Gem (nv 4)",
      "como": "Matar The King in the Mists (Gembloom Skull) — fazer os 3 rituais antes",
-     "detectar": "Spirit"
+     "detectar": "Spirit|Esp[ií]rito"
     }
    ]
   },
@@ -177,12 +201,15 @@
    "ato": "Ato 1",
    "zona": "Ogham Farmlands",
    "aliases": [],
+   "ids": [
+    "G1_13_1"
+   ],
    "itens": [
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
      "como": "Achar o Alaúde da Una (Una's Lute Box) e entregar à Una",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     },
     {
      "tipo": "gema",
@@ -195,6 +222,9 @@
    "ato": "Ato 1",
    "zona": "Ogham Village",
    "aliases": [],
+   "ids": [
+    "G1_13_2"
+   ],
    "itens": [
     {
      "tipo": "desbloqueio",
@@ -226,6 +256,9 @@
     "Manor Ramparts",
     "The Gallows"
    ],
+   "ids": [
+    "G1_14"
+   ],
    "itens": [
     {
      "tipo": "suporte",
@@ -238,12 +271,15 @@
    "ato": "Ato 1",
    "zona": "Ogham Manor",
    "aliases": [],
+   "ids": [
+    "G1_15"
+   ],
    "itens": [
     {
      "tipo": "buff",
      "texto": "+20 Vida máxima",
      "como": "Matar Candlemass, the Living Rite",
-     "detectar": "Maximum Life"
+     "detectar": "Maximum Life|Vida M[aá]xima"
     }
    ]
   },
@@ -252,6 +288,9 @@
    "zona": "Vastiri Outskirts",
    "aliases": [
     "The Vastiri Outskirts"
+   ],
+   "ids": [
+    "G2_1"
    ],
    "itens": [
     {
@@ -366,12 +405,15 @@
    "ato": "Ato 2",
    "zona": "Keth",
    "aliases": [],
+   "ids": [
+    "G2_4_1"
+   ],
    "itens": [
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
      "como": "Matar Kabala, Constrictor Queen",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     },
     {
      "tipo": "gema",
@@ -453,7 +495,7 @@
      "tipo": "buff",
      "texto": "+1 Slot de Charm",
      "como": "Entregar as 2 relíquias (Kabala + Sun Clan) no altar",
-     "detectar": "Charm"
+     "detectar": "Charm|Talism"
     },
     {
      "tipo": "item",
@@ -496,7 +538,7 @@
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
      "como": "Achar o corpo com a Final Letter e entregar ao Shambrin",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     },
     {
      "tipo": "item",
@@ -535,7 +577,7 @@
      "tipo": "res",
      "texto": "+10% Resistência a Raio",
      "como": "Santuário das Sisters of Garukhan (fácil de perder!)",
-     "detectar": "Lightning Resistance"
+     "detectar": "Lightning Resistance|Resist[eê]ncia a (Raio|Rel[aâ]mpago)"
     }
    ]
   },
@@ -564,12 +606,15 @@
    "aliases": [
     "The Jungle Ruins"
    ],
+   "ids": [
+    "G3_3"
+   ],
    "itens": [
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
      "como": "Matar Mighty Silverfist",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     },
     {
      "tipo": "item",
@@ -590,12 +635,15 @@
    "aliases": [
     "Venom Crypts"
    ],
+   "ids": [
+    "G3_4"
+   ],
    "itens": [
     {
      "tipo": "escolha",
      "texto": "+25% Stun Threshold OU +30% Ailment Threshold OU +25% Regen. de Mana",
      "como": "Pegar o Venom Vial no corpo e entregar à Servi",
-     "detectar": "Stun Threshold|Ailment Threshold|Mana Regeneration"
+     "detectar": "Stun Threshold|Ailment Threshold|Mana Regeneration|Limiar|Regenera[cç][aã]o de Mana"
     }
    ]
   },
@@ -619,12 +667,15 @@
    "aliases": [
     "Azak Bog"
    ],
+   "ids": [
+    "G3_7"
+   ],
    "itens": [
     {
      "tipo": "buff",
      "texto": "+30 Spirit + Uncut Spirit Gem",
      "como": "Matar Ignagduk, the Bog Witch",
-     "detectar": "Spirit"
+     "detectar": "Spirit|Esp[ií]rito"
     }
    ]
   },
@@ -660,7 +711,7 @@
      "tipo": "res",
      "texto": "+10% Resistência a Fogo",
      "como": "Matar Blackjaw, the Remnant (precisa de Lesser Soul Core p/ abrir)",
-     "detectar": "Fire Resistance"
+     "detectar": "Fire Resistance|Resist[eê]ncia a Fogo"
     }
    ]
   },
@@ -746,7 +797,7 @@
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
      "como": "Oferecer o Sacrificial Heart no altar",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
    ]
   },
@@ -754,12 +805,15 @@
    "ato": "Ato 4",
    "zona": "Kingsmarch",
    "aliases": [],
+   "ids": [
+    "G4_town"
+   ],
    "itens": [
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set (pós-Interlúdios)",
      "como": "Voltar ao Hooded One depois dos 3 Interlúdios",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
    ]
   },
@@ -768,6 +822,9 @@
    "zona": "Isle of Kin",
    "aliases": [
     "The Isle of Kin"
+   ],
+   "ids": [
+    "G4_1_1"
    ],
    "itens": [
     {
@@ -840,7 +897,7 @@
      "tipo": "escolha",
      "texto": "+30% Mana OU +30% Vida recuperada de frascos (trocável)",
      "como": "Achar a Goddess of Justice",
-     "detectar": "Flask"
+     "detectar": "Flask|Frasco"
     }
    ]
   },
@@ -868,7 +925,7 @@
      "tipo": "buff",
      "texto": "+5% Mana máxima",
      "como": "Interagir no Silent Hall (sem combate)",
-     "detectar": "Maximum Mana"
+     "detectar": "Maximum Mana|Mana M[aá]xima"
     }
    ]
   },
@@ -883,19 +940,19 @@
      "tipo": "escolha",
      "texto": "Trial 1: +5 Destreza OU +5% Res. Raio",
      "como": "Completar os 3 trials",
-     "detectar": "Dexterity|Lightning Resistance"
+     "detectar": "Dexterity|Lightning Resistance|Destreza|Resist[eê]ncia a (Raio|Rel[aâ]mpago)"
     },
     {
      "tipo": "escolha",
      "texto": "Trial 2: +5 Inteligência OU +5% Res. Frio",
      "como": "",
-     "detectar": "Intelligence|Cold Resistance"
+     "detectar": "Intelligence|Cold Resistance|Intelig[eê]ncia|Resist[eê]ncia a Frio"
     },
     {
      "tipo": "escolha",
      "texto": "Trial 3: +5 Força OU +5% Res. Fogo",
      "como": "",
-     "detectar": "Strength|Fire Resistance"
+     "detectar": "Strength|Fire Resistance|For[cç]a|Resist[eê]ncia a Fogo"
     }
    ]
   },
@@ -910,7 +967,7 @@
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
      "como": "Matar Yama the White",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
    ]
   },
@@ -923,7 +980,7 @@
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
      "como": "Matar Omniphobia, Fear Manifest (fazer Dark Mists antes)",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
    ]
   },
@@ -933,12 +990,15 @@
    "aliases": [
     "The Khari Crossing"
    ],
+   "ids": [
+    "P2_1"
+   ],
    "itens": [
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
      "como": "Matar Akthi e Anundr e falar com Risu",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
    ]
   },
@@ -953,7 +1013,7 @@
      "tipo": "buff",
      "texto": "+5% Vida máxima",
      "como": "Molten One's Gift no Molten Shrine",
-     "detectar": "Maximum Life"
+     "detectar": "Maximum Life|Vida M[aá]xima"
     }
    ]
   },
@@ -963,6 +1023,9 @@
    "aliases": [
     "Qimah Seven Pillars",
     "Seven Pillars"
+   ],
+   "ids": [
+    "P2_6"
    ],
    "itens": [
     {
@@ -981,7 +1044,7 @@
      "tipo": "buff",
      "texto": "+40 Spirit",
      "como": "Matar Lythara, the Wayward Spear",
-     "detectar": "Spirit"
+     "detectar": "Spirit|Esp[ií]rito"
     }
    ]
   },
@@ -996,7 +1059,7 @@
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
      "como": "Matar The Abominable Yeti",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
    ]
   },
@@ -1018,12 +1081,15 @@
    "ato": "Interlúdio 3",
    "zona": "Wolvenhold",
    "aliases": [],
+   "ids": [
+    "P1_5"
+   ],
    "itens": [
     {
      "tipo": "pontos",
      "texto": "+2 pontos de Weapon Set",
      "como": "Matar Oswin, the Dread Warden",
-     "detectar": "Weapon Set Passive Skill Points"
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
    ]
   },

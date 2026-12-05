@@ -23,6 +23,19 @@ No jogo use **Tela cheia em janela** (Windowed Fullscreen).
 
 Legenda: ★ pontos · ✚ buff · ◆ resistência · ◈ gema · ◇ suporte · ● item · ⇄ escolha · (?) = conferir no jogo
 
+## Próximo passo
+Abaixo dos itens da zona aparece o próximo item pendente na ordem da campanha
+(`➜ Próximo: Freythorn — +30 Spirit`). Se algo ficou para trás no ato, aparece
+`⚠ Ficou pra trás: …`. A ordem é a ordem das zonas no `objetivos.json`.
+
+## Jogo em português
+As zonas são reconhecidas pelo **código interno da área** (ex.: `G1_2` = Clearfell), que é
+o mesmo em qualquer idioma. Os códigos ficam no campo `ids` do `objetivos.json`; os que
+faltam o programa aprende sozinho quando alguém joga em inglês (`ids_aprendidos.json`).
+
+## Reportar erro / sugestão
+★ → **Reportar erro / dar sugestão** abre uma issue no GitHub já com versão, zona e classe preenchidas.
+
 ## Checklist automático
 O jogo registra no `Client.txt` cada bônus permanente recebido (pontos de Weapon Set, Spirit,
 vida, mana, resistências, escolhas permanentes). O overlay lê essas mensagens e marca o item
