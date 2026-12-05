@@ -368,6 +368,73 @@ def atualizar_programa(fila, silencioso=True):
             fila.put(("aviso", f"Não consegui atualizar o programa: {e}"))
 
 
+ICONES_CONHECIDOS = ("Artificer's Orb", "Lesser Jeweller's Orb", "Greater Jeweller's Orb", "Exalted Orb",
+                     "Regal Orb", "Lesser Iron Rune", "Greater Iron Rune", "Iron Rune",
+                     "Lesser Essence of Insulation", "Lesser Essence of Enhancement")
+
+
+def nome_icone(it):
+    """Nome do item na lista oficial do trade da GGG, para achar o ícone. None = sem ícone."""
+    if it.get("icone"):
+        return it["icone"]
+    t = it.get("texto", "")
+    if it.get("tipo") in ("gema", "suporte", "buff"):
+        if "Uncut Spirit Gem" in t:
+            return "Uncut Spirit Gem (Level 4)"
+        if "Uncut Support Gem" in t:
+            return "Uncut Support Gem (Level 1)"
+        if "Uncut Skill Gem" in t:
+            return "Uncut Skill Gem (Level 1)"
+    for n in ICONES_CONHECIDOS:
+        if n.lower() in t.lower():
+            return n
+    if "Greater Rune" in t:
+        return "Greater Iron Rune"
+    return None
+
+
+def arquivo_icone(nome):
+    return os.path.join(DADOS_DIR, "icones", re.sub(r"[^a-z0-9]+", "-", nome.lower()).strip("-") + ".png")
+
+
+def thread_icones(nomes, fila):
+    """Baixa do servidor oficial da GGG (o mesmo do site de trade) só os ícones que faltam.
+    Ficam guardados em %APPDATA%; nada é distribuído junto com o programa."""
+    pasta = os.path.join(DADOS_DIR, "icones")
+    os.makedirs(pasta, exist_ok=True)
+    faltam = [n for n in nomes if not os.path.exists(arquivo_icone(n))]
+    if not faltam:
+        return
+    cache = os.path.join(pasta, "trade-static.json")
+    try:
+        if os.path.exists(cache) and time.time() - os.path.getmtime(cache) < 7 * 86400:
+            with open(cache, encoding="utf-8") as f:
+                static = json.load(f)
+        else:
+            req = urllib.request.Request("https://www.pathofexile.com/api/trade2/data/static", headers={
+                "User-Agent": f"{NOME_APP}/{VERSAO} (github.com/{REPO})"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                static = json.loads(r.read().decode("utf-8"))
+            with open(cache, "w", encoding="utf-8") as f:
+                json.dump(static, f)
+        mapa = {e["text"]: e["image"] for c in static.get("result", []) for e in c.get("entries", [])
+                if e.get("image") and e.get("text")}
+        baixou = False
+        for n in faltam:
+            img = mapa.get(n)
+            if not img:
+                continue
+            url = img if img.startswith("http") else "https://web.poecdn.com" + img
+            dados = baixar(url, timeout=20)
+            with open(arquivo_icone(n), "wb") as f:
+                f.write(dados)
+            baixou = True
+        if baixou:
+            fila.put(("icones",))
+    except Exception:
+        pass        # sem internet: o overlay segue com as bolinhas coloridas
+
+
 def thread_atualizacoes(cfg, fila, parar):
     if cfg.get("atualizar_programa", True):
         atualizar_programa(fila)
@@ -875,6 +942,9 @@ def rodar():
     parar = threading.Event()
     threading.Thread(target=thread_log, daemon=True,
                      args=(caminho, fila, LogParser(cfg["padroes_entrada"]), parar)).start()
+    nomes_icones = sorted({n for z in dados.obj.get("zonas", []) for it in z.get("itens", [])
+                           if (n := nome_icone(it))})
+    threading.Thread(target=thread_icones, daemon=True, args=(nomes_icones, fila)).start()
     if PREVIEW:
         cfg["sempre_visivel"] = True
         if os.environ.get("CAMPAIGNCHECK_ESCALA"):          # prints em vários tamanhos
@@ -1012,6 +1082,23 @@ def rodar():
         ligar(f)
         return f
 
+    icones_tk = {}
+
+    def icone(it):
+        """Ícone oficial do item (se já baixado), no tamanho do overlay."""
+        n = nome_icone(it)
+        if not n:
+            return None
+        if n not in icones_tk:
+            try:
+                from PIL import Image, ImageTk
+                im = Image.open(arquivo_icone(n)).convert("RGBA")
+                im.thumbnail((e(24), e(24)), Image.LANCZOS)
+                icones_tk[n] = ImageTk.PhotoImage(im, master=root)
+            except Exception:
+                return None
+        return icones_tk[n]
+
     def caixinha(pai, bg, feito, cor, chave, texto_nota=None):
         k = escala
         c = tk.Canvas(pai, width=e(20), height=e(20), bg=bg, highlightthickness=0, cursor="hand2")
@@ -1034,6 +1121,11 @@ def rodar():
         linha = quadro(bg=bg, pady=(0, e(3)))
         linha.configure(padx=e(10), pady=e(6))
         caixinha(linha, bg, feito, cor, it["chave"], it["texto"] if it["tipo"] == "nota" else None)
+        img = icone(it)
+        if img:
+            li = tk.Label(linha, image=img, bg=bg, bd=0)
+            li.pack(side="left", anchor="n", padx=(0, e(6)))
+            ligar(li)
         corpo = tk.Frame(linha, bg=bg)
         corpo.pack(side="left", fill="x", expand=True)
         ligar(corpo)
@@ -1411,6 +1503,8 @@ def rodar():
                     mudou = True
                 elif tipo == "aviso":
                     avisar(ev[1])
+                    mudou = True
+                elif tipo == "icones":
                     mudou = True
                 elif tipo == "dados_novos":
                     dados.recarregar()

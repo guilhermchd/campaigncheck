@@ -39,6 +39,13 @@ Itens que não são bônus permanentes e vêm de conteúdo opcional (boss opcion
 quest secundária) levam `"opcional": true` no `objetivos.json` e aparecem com **(Opcional)**.
 A linha **Próxima recompensa** ignora os opcionais.
 
+## Ícones dos itens
+Os ícones das gemas, orbs, runas e essências são os oficiais do jogo, **baixados pelo próprio
+programa** do servidor de imagens da GGG (o mesmo do site de trade) na primeira abertura e
+guardados em `%APPDATA%\WanderlustHelper\icones`. Nenhum ícone é distribuído junto com o
+programa ou neste repositório. Sem internet, o overlay usa as bolinhas coloridas.
+Para forçar um ícone num item, use o campo `"icone"` com o nome exato do item no trade.
+
 ## Rota e cidades
 A ordem das zonas de cada ato no `objetivos.json` é a **rota recomendada** (no Ato 2: Bone Pits →
 Keth → Valley of the Titans por último, por causa das relíquias e do nível da gema da Kabala;
