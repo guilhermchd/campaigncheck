@@ -237,7 +237,7 @@
    "ids": [
     "G1_11"
    ],
-   "objetivo": "Atravessar até {Ogham} ({Freythorn} é opcional)",
+   "objetivo": "Ir a {Freythorn} (+30 Spirit) e depois atravessar até {Ogham}",
    "itens": [
     {
      "id": "2-pontos-de-weapon-set",
@@ -271,7 +271,7 @@
    "ids": [
     "G1_12"
    ],
-   "objetivo": "Opcional: fazer os 3 rituais e matar {The King in the Mists}",
+   "objetivo": "Fazer os 3 rituais e matar {The King in the Mists} (+30 Spirit)",
    "itens": [
     {
      "id": "30-spirit-uncut-spirit-gem-nv-4",
@@ -877,7 +877,7 @@
    "ids": [
     "G3_4"
    ],
-   "objetivo": "Opcional: {Venom Vial} para a {Servi} (bônus permanente)",
+   "objetivo": "Pegar o {Venom Vial} e entregar para a {Servi} (bônus permanente)",
    "itens": [
     {
      "id": "25-stun-threshold-ou-30-ailment-thre",
@@ -982,7 +982,7 @@
    "ids": [
     "G3_7"
    ],
-   "objetivo": "Opcional: matar {Ignagduk, the Bog Witch}",
+   "objetivo": "Matar {Ignagduk, the Bog Witch} (+30 Spirit)",
    "itens": [
     {
      "id": "30-spirit-uncut-spirit-gem",
