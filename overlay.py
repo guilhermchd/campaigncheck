@@ -73,7 +73,6 @@ DEFAULT_CONFIG = {
     "sempre_visivel": False,
     "opacidade": 0.94,
     "escala": 0.75,
-    "fonte": "Segoe UI",
     "tamanho_fonte": 11,
     "largura": 380,
     "posicao": [40, 140],
@@ -146,6 +145,17 @@ def norm(s):
     s = s.casefold().strip()
     s = re.sub(r"^the\s+", "", s)
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def salvar_config(cfg):
+    """Grava só o que o usuário mudou: assim, quando um padrão melhora numa versão nova,
+    quem já usava o programa recebe a melhoria também."""
+    saida = {k: v for k, v in cfg.items()
+             if k != "atalhos" and (k not in DEFAULT_CONFIG or v != DEFAULT_CONFIG[k])}
+    atalhos = {k: v for k, v in cfg.get("atalhos", {}).items() if DEFAULT_CONFIG["atalhos"].get(k) != v}
+    if atalhos:
+        saida["atalhos"] = atalhos
+    salvar_json("config.json", saida)
 
 
 def carregar_json(nome, padrao):
@@ -581,6 +591,58 @@ class Dados:
             z = self.zona(nome)
             if z and i not in self.indice_id:
                 self.indice_id[i] = z
+        self.migrar_chaves()
+
+    # ---- chaves fixas: o progresso fica preso ao "id" do item, não ao texto
+    @staticmethod
+    def id_zona(z):
+        return z.get("id") or norm(z["zona"])
+
+    def chave_item(self, z, it):
+        return f"{self.id_zona(z)}|{it.get('id') or it['texto']}"
+
+    def migrar_chaves(self):
+        """Converte marcações antigas (zona|texto do item) para o id fixo. Também cobre textos
+        listados em "antigos", para quando um id for trocado sem querer."""
+        mapa, prefixos = {}, {}
+        for z in self.obj.get("zonas", []):
+            velha, nova = norm(z["zona"]), self.id_zona(z)
+            if velha != nova:
+                prefixos[f"{velha}|nota|"] = f"{nova}|nota|"
+            for it in z.get("itens", []):
+                for t in [it["texto"]] + it.get("antigos", []):
+                    antiga = f"{velha}|{t}"
+                    if antiga != self.chave_item(z, it):
+                        mapa.setdefault(antiga, []).append(self.chave_item(z, it))
+
+        def trocar(lista):
+            saida = []
+            for c in lista:
+                if c in mapa:
+                    saida += mapa[c]
+                    continue
+                p = next((p for p in prefixos if c.startswith(p)), None)
+                saida.append(prefixos[p] + c[len(p):] if p else c)
+            return sorted(set(saida))
+
+        mudou = False
+        for r in self.prog.get("personagens", {}).values():
+            for k in ("manual", "desmarcados"):
+                if k in r:
+                    novo = trocar(r[k])
+                    if novo != sorted(set(r[k])):
+                        r[k], mudou = novo, True
+        notas_por_zona = {norm(z["zona"]): self.id_zona(z) for z in self.obj.get("zonas", [])}
+        for velha in list(self.notas):
+            nova = notas_por_zona.get(velha)
+            if nova and nova != velha:
+                atual = self.notas.setdefault(nova, {"zona": self.notas[velha].get("zona"), "notas": []})
+                for t in self.notas.pop(velha).get("notas", []):
+                    if t not in atual["notas"]:
+                        atual["notas"].append(t)
+                salvar_json("notas.json", self.notas)
+        if mudou:
+            self.salvar()
 
     def resolver(self, nome, area_id):
         """Nome canônico (inglês) da zona. Tenta pelo código da área primeiro, que funciona
@@ -656,7 +718,7 @@ class Dados:
 
     def _chave_zona(self, nome):
         z = self.zona(nome)
-        return (norm(z["zona"]) if z else norm(nome)), z
+        return (self.id_zona(z) if z else norm(nome)), z
 
     PRIORIDADE = {"pontos": 0, "buff": 0, "res": 0, "escolha": 0, "desbloqueio": 1,
                   "gema": 2, "suporte": 2, "item": 3, "dica": 4, "nota": 5}
@@ -668,7 +730,7 @@ class Dados:
         chave_z, z = self._chave_zona(nome)
         if z:
             for it in z.get("itens", []):
-                saida.append(dict(it, chave=f"{chave_z}|{it['texto']}"))
+                saida.append(dict(it, chave=self.chave_item(z, it)))
         for txt in self.notas.get(chave_z, {}).get("notas", []):
             saida.append({"tipo": "nota", "texto": txt, "como": "",
                           "chave": f"{chave_z}|nota|{txt}"})
@@ -814,7 +876,7 @@ class Dados:
                         continue
                 except re.error:
                     continue
-                chave = f"{norm(z['zona'])}|{it['texto']}"
+                chave = self.chave_item(z, it)
                 if chave in self.auto.get(char, ()):
                     continue
                 nota = (z is z_atual, z.get("ato") == ato_atual,
@@ -904,6 +966,11 @@ def criar_bandeja(fila, dados, cfg):
 # ------------------------------------------------------------------ janela
 def rodar():
     if not PREVIEW and ja_esta_rodando(esperar=15 if "--apos-atualizacao" in sys.argv else 0):
+        if IS_WIN and "--apos-atualizacao" not in sys.argv:
+            ctypes.windll.user32.MessageBoxW(
+                None, f"O {NOME_EXIBIDO} já está aberto.\n\nProcure o ícone da sandália na bandeja, "
+                "perto do relógio (talvez dentro da setinha ^). O overlay aparece sozinho quando "
+                "o Path of Exile 2 estiver em primeiro plano.", NOME_EXIBIDO, 0x40)
         return
     migrar_exe()
     limpar_versao_antiga()
@@ -913,6 +980,7 @@ def rodar():
     from tkinter import filedialog, messagebox, simpledialog
 
     cfg, _ = carregar_json("config.json", {})
+    cfg.pop("fonte", None)                     # opção antiga, sem uso
     cfg = {**DEFAULT_CONFIG, **cfg,
            "atalhos": {**DEFAULT_CONFIG["atalhos"], **cfg.get("atalhos", {})}}
     if cfg.get("opacidade") == 0.88:          # padrão antigo: o fundo atrapalhava a leitura
@@ -939,7 +1007,7 @@ def rodar():
         if not caminho:
             return
     cfg["client_txt"] = caminho
-    salvar_json("config.json", cfg)
+    salvar_config(cfg)
 
     dados = Dados()
     fila = queue.Queue()
@@ -1068,7 +1136,7 @@ def rodar():
     def fim_arrasto(_e):
         if est["mover"]:
             cfg["posicao"] = [root.winfo_x(), root.winfo_y()]
-            salvar_json("config.json", cfg)
+            salvar_config(cfg)
 
     def ligar(w):
         for b, fn in (("<ButtonPress-1>", ini_arrasto), ("<B1-Motion>", mover),
@@ -1293,7 +1361,20 @@ def rodar():
             if not algum:
                 lbl("Tudo feito neste ato!", COR_OURO, fonte("forte", 15), pady=(e(10), 0))
         elif not zona:
-            lbl("Aguardando você entrar numa zona…", COR_TEXTO, fonte("texto", 15), pady=(e(6), 0))
+            lbl("Entre com um personagem", COR_TITULO, fonte("titulo", 20), pady=(e(4), 0))
+            lbl("Assim que você carregar uma zona da campanha, aparecem aqui o objetivo, "
+                "as recompensas garantidas e o próximo passo. O que você conquistar é marcado sozinho.",
+                COR_TEXTO, fonte("texto", 13), pady=(e(4), 0))
+            a = cfg["atalhos"]
+            for tecla, txt in ((a["mostrar_ocultar"], "mostrar / esconder"),
+                               (a["modo_mover"], "mover o overlay"),
+                               (a["nota"], "anotar algo na zona"),
+                               (a["resumo_ato"], "pendências do ato")):
+                f = quadro(pady=(e(4), 0))
+                lbl(tecla.upper(), COR_OURO, fonte("forte", 12), f, lado="left")
+                lbl(txt, COR_SUB, fonte("texto", 12), f, lado="left", padx=(e(8), 0))
+            lbl("Mais opções no ícone da sandália, na bandeja perto do relógio.", COR_SUB,
+                fonte("texto", 11, "italic"), pady=(e(8), 0))
         else:
             titulo = z["zona"] if z else zona
             lbl(titulo, COR_TITULO, fonte("titulo", 24))
@@ -1440,7 +1521,7 @@ def rodar():
             desenhar()
         elif nome == "tamanho":
             cfg["escala"] = args[0]
-            salvar_json("config.json", cfg)
+            salvar_config(cfg)
             alvo = [EXE_ATUAL[0]] if CONGELADO else [sys.executable, os.path.abspath(__file__)]
             subprocess.Popen(alvo + ["--apos-atualizacao"], close_fds=True,
                              creationflags=(0x00000008 | 0x00000200) if IS_WIN else 0)
@@ -1574,6 +1655,14 @@ def rodar():
     laco_visibilidade()
     laco_mouse()
     root.protocol("WM_DELETE_WINDOW", sair)
+    if bandeja and "--apos-atualizacao" not in sys.argv:
+        def boas_vindas():
+            try:
+                bandeja.notify("Rodando na bandeja. O overlay aparece quando o Path of Exile 2 "
+                               "estiver em primeiro plano.", NOME_EXIBIDO)
+            except Exception:
+                pass
+        root.after(2500, boas_vindas)
     if PREVIEW:
         def foto(nome):
             from PIL import ImageGrab
