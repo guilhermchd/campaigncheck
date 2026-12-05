@@ -1267,8 +1267,7 @@ def rodar():
         elif nome == "reportar":
             reportar()
         elif nome == "escolher_char":
-            if dados.definir_atual(args[0]):
-                avisar(f"Personagem: {args[0]}")
+            dados.definir_atual(args[0])
             desenhar()
         elif nome == "autostart":
             iniciar_com_windows(not iniciar_com_windows())
@@ -1307,8 +1306,6 @@ def rodar():
         if ao_vivo and r:
             if r[0] == "auto":
                 avisar(f"✔ Concluído: {r[1][1]['texto']} ({r[1][0]['zona']})", 10)
-            elif r[0] == "troca":
-                avisar(f"Personagem: {r[1]}")
         return tipo in ("zona", "nivel", "recompensa", "personagem", "sessao")
 
     def processar_fila():
@@ -1322,8 +1319,6 @@ def rodar():
                         tratar(e, ao_vivo=False)
                     dados.fim_historico()
                     est["carregando"] = False
-                    if dados.atual:
-                        avisar(f"Personagem: {dados.atual}  ·  {len(dados.personagens())} no histórico", 6)
                     mudou = True
                 elif tipo in ("sessao", "area", "zona", "nivel", "personagem", "recompensa"):
                     mudou |= tratar(ev)
