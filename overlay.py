@@ -852,6 +852,9 @@ def rodar():
                      args=(caminho, fila, LogParser(cfg["padroes_entrada"]), parar)).start()
     if PREVIEW:
         cfg["sempre_visivel"] = True
+        if os.environ.get("CAMPAIGNCHECK_ESCALA"):          # prints em vários tamanhos
+            cfg["escala"] = float(os.environ["CAMPAIGNCHECK_ESCALA"])
+            cfg["opacidade"] = 1.0
         bandeja = None
     else:
         threading.Thread(target=thread_atualizacoes, daemon=True, args=(cfg, fila, parar)).start()
@@ -867,16 +870,21 @@ def rodar():
     root.attributes("-topmost", True)
     root.configure(bg=COR_BORDA)
     root.geometry(f"+{cfg['posicao'][0]}+{cfg['posicao'][1]}")
-    faixa = tk.Frame(root, bg=COR_ACENTO, height=3)
+    escala = max(0.5, float(cfg.get("escala", 1.0)) * cfg["tamanho_fonte"] / 11)
+
+    def e(n):
+        """Medida em px multiplicada pela escala do overlay (tamanho na bandeja)."""
+        return max(1, round(n * escala))
+
+    faixa = tk.Frame(root, bg=COR_ACENTO, height=e(3))
     faixa.pack(fill="x")
-    caixa = tk.Frame(root, bg=COR_FUNDO, padx=22, pady=14)
+    caixa = tk.Frame(root, bg=COR_FUNDO, padx=e(22), pady=e(14))
     caixa.pack(fill="both", expand=True, padx=1, pady=(0, 1))
     root.deiconify()
 
     import tkinter.font as tkfont
     familias = set(tkfont.families(root))
-    escala = max(0.7, cfg["tamanho_fonte"] / 11)
-    W = max(int(cfg["largura"]), 380)          # largura do texto: cabe um nick de 23 letras
+    W = e(max(int(cfg["largura"]), 380))       # largura do texto: cabe um nick de 23 letras
 
     logo_img = None
     try:                                         # silhueta dourada do logo para o cabeçalho
@@ -996,29 +1004,32 @@ def rodar():
     def barra(feitos, total):
         if not total:
             return
-        c = tk.Canvas(caixa, width=W, height=5, bg=COR_FUNDO, highlightthickness=0)
-        c.pack(anchor="w", pady=(10, 0))
+        hb = e(5)
+        c = tk.Canvas(caixa, width=W, height=hb, bg=COR_FUNDO, highlightthickness=0)
+        c.pack(anchor="w", pady=(e(10), 0))
         ligar(c)
         if total <= 60:
             gap = 2
             larg = (W - gap * (total - 1)) / total
             for i in range(total):
                 x = i * (larg + gap)
-                c.create_rectangle(x, 0, x + larg, 5, width=0,
+                c.create_rectangle(x, 0, x + larg, hb, width=0,
                                    fill=COR_BRASA if i < feitos else COR_VAZIO)
         else:
-            c.create_rectangle(0, 0, W, 5, width=0, fill=COR_VAZIO)
-            c.create_rectangle(0, 0, W * feitos / total, 5, width=0, fill=COR_BRASA)
+            c.create_rectangle(0, 0, W, hb, width=0, fill=COR_VAZIO)
+            c.create_rectangle(0, 0, W * feitos / total, hb, width=0, fill=COR_BRASA)
         lbl(f"{feitos} de {total} no ato", COR_SUB, fonte("texto", 11), wrap=W).configure(anchor="e")
 
     def caixinha(pai, bg, feito, cor, chave, texto_nota=None):
-        c = tk.Canvas(pai, width=20, height=20, bg=bg, highlightthickness=0, cursor="hand2")
-        c.pack(side="left", anchor="n", padx=(0, 10), pady=(2, 0))
+        k = escala
+        c = tk.Canvas(pai, width=e(20), height=e(20), bg=bg, highlightthickness=0, cursor="hand2")
+        c.pack(side="left", anchor="n", padx=(0, e(10)), pady=(e(2), 0))
         if feito:
-            c.create_oval(2, 2, 18, 18, fill=COR_BRASA, outline=COR_BRASA)
-            c.create_line(6, 10.5, 9, 13.5, 14.5, 7, fill=COR_FUNDO, width=2)
+            c.create_oval(2 * k, 2 * k, 18 * k, 18 * k, fill=COR_BRASA, outline=COR_BRASA)
+            c.create_line(6 * k, 10.5 * k, 9 * k, 13.5 * k, 14.5 * k, 7 * k, fill=COR_FUNDO,
+                          width=max(1.5, 2 * k))
         else:
-            c.create_oval(3, 3, 17, 17, outline=cor, width=1.6)
+            c.create_oval(3 * k, 3 * k, 17 * k, 17 * k, outline=cor, width=max(1.2, 1.6 * k))
         c.bind("<Button-1>", lambda _e: (dados.alternar(chave), desenhar()))
         if texto_nota is not None:
             c.bind("<Button-3>", lambda _e: apagar_nota(texto_nota))
@@ -1028,8 +1039,8 @@ def rodar():
         _icone, cor = TIPOS.get(it.get("tipo"), ("•", COR_TITULO))
         feito = dados.feito(it["chave"])
         bg = COR_LINHA_FEITA if feito else COR_LINHA
-        linha = quadro(bg=bg, pady=(0, 4))
-        linha.configure(padx=10, pady=7)
+        linha = quadro(bg=bg, pady=(0, e(4)))
+        linha.configure(padx=e(10), pady=e(7))
         caixinha(linha, bg, feito, cor, it["chave"], it["texto"] if it["tipo"] == "nota" else None)
         corpo = tk.Frame(linha, bg=bg)
         corpo.pack(side="left", fill="x", expand=True)
@@ -1037,7 +1048,7 @@ def rodar():
         topo = tk.Frame(corpo, bg=bg)
         topo.pack(fill="x", anchor="w")
         ligar(topo)
-        larg = W - 60
+        larg = W - e(60)
         if feito:
             lbl(it["texto"], COR_FEITO, fonte("texto", 15, "overstrike"), topo, larg, bg, lado="left")
         else:
@@ -1045,8 +1056,8 @@ def rodar():
                 bg, lado="left")
             if it.get("conferir"):
                 q = lbl("?", COR_ACENTO_TXT, fonte("texto", 11), topo, 0, bg, lado="left",
-                        padx=(6, 0), pady=(3, 0), anchor="n")
-                q.configure(padx=5, highlightthickness=1, highlightbackground="#6b2a1d")
+                        padx=(e(6), 0), pady=(e(3), 0), anchor="n")
+                q.configure(padx=e(5), highlightthickness=1, highlightbackground="#6b2a1d")
         como = it.get("como") or ""
         if feito and dados.feito_auto(it["chave"]):
             como = (como + " · " if como else "") + "detectado automaticamente"
@@ -1057,24 +1068,25 @@ def rodar():
 
     def proximo_passo(zona, z):
         px = dados.proximo(zona)
-        f = quadro(pady=(10, 0))
+        f = quadro(pady=(e(10), 0))
         if not px:
             if z:
                 lbl(f"✔ {romano(z['ato'])} completo", COR_OURO, fonte("forte", 14), f)
             return None
         lado, pz, pit = px
         cor_seta = COR_ACENTO_TXT if lado == "frente" else "#ffb703"
-        c = tk.Canvas(f, width=24, height=14, bg=COR_FUNDO, highlightthickness=0)
-        c.pack(side="left", anchor="n", pady=(4, 0))
+        k = escala
+        c = tk.Canvas(f, width=e(24), height=e(14), bg=COR_FUNDO, highlightthickness=0)
+        c.pack(side="left", anchor="n", pady=(e(4), 0))
         ligar(c)
-        c.create_line(1, 7, 17, 7, fill=cor_seta, width=1.6)
-        c.create_line(12, 2, 17, 7, 12, 12, fill=cor_seta, width=1.6)
+        c.create_line(1 * k, 7 * k, 17 * k, 7 * k, fill=cor_seta, width=max(1.2, 1.6 * k))
+        c.create_line(12 * k, 2 * k, 17 * k, 7 * k, 12 * k, 12 * k, fill=cor_seta, width=max(1.2, 1.6 * k))
         prefixo = "" if lado == "frente" else "Ficou pra trás: "
         nome = f"{prefixo}{pz['zona']} · "
         fn = tkfont.Font(root=root, font=fonte("texto", 14))
         lbl(nome, COR_TITULO if lado == "frente" else "#ffb703", fonte("texto", 14), f, lado="left",
             anchor="n")
-        lbl(pit["texto"], COR_OURO, fonte("texto", 14), f, max(80, W - 30 - fn.measure(nome)),
+        lbl(pit["texto"], COR_OURO, fonte("texto", 14), f, max(e(80), W - e(30) - fn.measure(nome)),
             lado="left", anchor="n")
         return ("➜ " if lado == "frente" else "⚠ ") + nome + pit["texto"]
 
@@ -1098,7 +1110,7 @@ def rodar():
         ato = z["ato"] if z else dados.ctx["ato"]
         if logo_img:
             li = tk.Label(cab, image=logo_img, bg=COR_FUNDO, bd=0)
-            li.pack(side="left", padx=(0, 8))
+            li.pack(side="left", padx=(0, e(8)))
             ligar(li)
         lbl(romano(ato) if ato else NOME_EXIBIDO, COR_ACENTO_TXT, fonte("titulo", 12), cab,
             lado="left")
@@ -1142,7 +1154,7 @@ def rodar():
             if z:
                 barra(*dados.contagem_ato(z["ato"]))
             itens = dados.itens(zona)
-            lista = quadro(pady=(10, 0))
+            lista = quadro(pady=(e(10), 0))
             if not z:
                 lbl("Zona sem dados (nova?) — F4 para anotar o que tem aqui.", COR_OURO,
                     fonte("texto", 13), lista)
@@ -1423,10 +1435,10 @@ def rodar():
                 with open(os.path.join(os.environ.get("CAMPAIGNCHECK_SHOTS", "."), "estilo.txt"), "a") as f:
                     f.write(f"{quando}: toolwindow={bool(ex & TOOLWIN)} appwindow={bool(ex & APPWIN)} "
                             f"clique_atravessa={bool(ex & TRANSP)} nao_rouba_foco={bool(ex & NOACTIVATE)}\n")
-        root.after(4500, tela_toda)
-        root.after(4600, lambda: acao("mostrar_ocultar"))      # some (transparência 0)
-        root.after(4900, lambda: acao("mostrar_ocultar"))      # volta
-        root.after(5300, lambda: relatorio("depois de esconder e mostrar"))
+        root.after(3000, tela_toda)
+        root.after(3200, lambda: acao("mostrar_ocultar"))      # some (transparência 0)
+        root.after(3700, lambda: acao("mostrar_ocultar"))      # volta
+        root.after(4300, lambda: relatorio("depois de esconder e mostrar"))
         root.after(5000, lambda: foto("1-zona.png"))
         root.after(5500, lambda: acao("modo_mover"))
         root.after(6500, lambda: foto("2-modo-mover.png"))
