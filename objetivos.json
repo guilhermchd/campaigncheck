@@ -75,8 +75,7 @@
    "ids": [
     "G1_4"
    ],
-   "objetivo": "Achar a Árvore das Almas e seguir para The Red Vale",
-   "objetivo_conferir": true,
+   "objetivo": "Achar a Árvore das Almas e a entrada de The Red Vale (volte aqui com as Rune Spikes)",
    "itens": [
     {
      "tipo": "item",
@@ -103,7 +102,7 @@
    "ids": [
     "G1_5"
    ],
-   "objetivo": "Ativar os 3 obeliscos de runa e matar The Rust King",
+   "objetivo": "Ativar os 3 Obelisks of Rust, matar The Rust King e levar as runas ao Renly",
    "itens": [
     {
      "tipo": "item",
@@ -727,8 +726,7 @@
    "aliases": [
     "The Infested Barrens"
    ],
-   "objetivo": "Achar as entradas das Matlan Waterways e do Chimeral Wetlands",
-   "objetivo_conferir": true,
+   "objetivo": "Achar o Canal Mechanism (perto do waypoint) e invocar a Alva",
    "itens": [
     {
      "tipo": "dica",
@@ -743,8 +741,7 @@
    "aliases": [
     "The Chimeral Wetlands"
    ],
-   "objetivo": "Matar Xyclucian, the Chimera e seguir para o Machinarium",
-   "objetivo_conferir": true,
+   "objetivo": "Matar Xyclucian, the Chimera, que guarda a entrada do Machinarium",
    "itens": [
     {
      "tipo": "item",
@@ -766,8 +763,7 @@
    "aliases": [
     "Jinquani's Machinarium"
    ],
-   "objetivo": "Atravessar até o Jiquani's Sanctum",
-   "objetivo_conferir": true,
+   "objetivo": "Pôr o Small Soul Core no Stone Altar e vencer os Stone Sentinels",
    "itens": [
     {
      "tipo": "res",
@@ -783,8 +779,7 @@
    "aliases": [
     "Jinquani's Sanctum"
    ],
-   "objetivo": "Ativar o núcleo do Sanctum e voltar às Waterways",
-   "objetivo_conferir": true,
+   "objetivo": "Juntar os Medium Soul Cores, matar Zicoatl e levar o Large Soul Core ao altar dos Infested Barrens",
    "itens": [
     {
      "tipo": "gema",
@@ -842,8 +837,7 @@
    "aliases": [
     "The Apex of Filth"
    ],
-   "objetivo": "Matar a Queen of Filth",
-   "objetivo_conferir": true,
+   "objetivo": "Matar a Queen of Filth e pegar o Temple Door Idol",
    "itens": []
   },
   {
@@ -852,7 +846,7 @@
    "aliases": [
     "The Temple of Kopec"
    ],
-   "objetivo": "Matar Ketzuli, High Priest of the Sun",
+   "objetivo": "Matar Ketzuli e voltar pelo elevador para entrar no portal de Utzaal",
    "itens": [
     {
      "tipo": "gema",
@@ -866,7 +860,7 @@
    "ato": "Ato 3",
    "zona": "Utzaal",
    "aliases": [],
-   "objetivo": "Matar Viper Napuatzi e seguir para Aggorat",
+   "objetivo": "Matar Viper Napuatzi no Legion Blockade e seguir para Aggorat",
    "itens": [
     {
      "tipo": "suporte",
@@ -885,7 +879,7 @@
    "ato": "Ato 3",
    "zona": "Aggorat",
    "aliases": [],
-   "objetivo": "Atravessar até The Black Chambers",
+   "objetivo": "Achar a entrada de The Black Chambers",
    "itens": [
     {
      "tipo": "pontos",
@@ -922,7 +916,7 @@
    "aliases": [
     "Black Chambers"
    ],
-   "objetivo": "Matar Doryani (chefe do ato)",
+   "objetivo": "Matar Doryani no Testing Pit (chefe do ato)",
    "itens": []
   },
   {
@@ -932,7 +926,7 @@
    "ids": [
     "G4_town"
    ],
-   "objetivo": "Falar com o Makoru e escolher a próxima ilha no barco",
+   "objetivo": "Falar com o Makoru no barco para escolher a próxima ilha",
    "itens": [
     {
      "tipo": "pontos",
@@ -946,8 +940,7 @@
    "ato": "Ato 4",
    "zona": "Kedge Bay",
    "aliases": [],
-   "objetivo": "Explorar e seguir para Journey's End",
-   "objetivo_conferir": true,
+   "objetivo": "Achar a entrada de Journey's End (Torn Map Piece no Dead Man's Chest)",
    "itens": []
   },
   {
@@ -999,7 +992,7 @@
    "aliases": [
     "The Volcanic Warrens"
    ],
-   "objetivo": "Matar Krutog, Lord of Kin (peça da arma) e resgatar Matiki",
+   "objetivo": "Matar Krutog, Lord of Kin no Tyrant's Throne (peça da arma)",
    "itens": [
     {
      "tipo": "item",
@@ -1015,7 +1008,7 @@
     "The Eye of Hinekora",
     "The Silent Hall"
    ],
-   "objetivo": "Entrar nos Halls of the Dead",
+   "objetivo": "Falar com Matiki e usar o Well of Passing (Tests of Mettle)",
    "itens": [
     {
      "tipo": "buff",
@@ -1031,7 +1024,7 @@
    "aliases": [
     "The Halls of the Dead"
    ],
-   "objetivo": "Completar os 3 trials",
+   "objetivo": "Completar os testes de Tawhoa, Tasalio e Ngamahu",
    "itens": [
     {
      "tipo": "escolha",
@@ -1073,7 +1066,7 @@
    "ato": "Ato 4",
    "zona": "Whakapanu Island",
    "aliases": [],
-   "objetivo": "Explorar a ilha e achar as Singing Caverns",
+   "objetivo": "Matar o Great White One (Shark Fin) e achar as Singing Caverns",
    "itens": [
     {
      "tipo": "suporte",
@@ -1089,8 +1082,7 @@
    "aliases": [
     "The Singing Caverns"
    ],
-   "objetivo": "Matar Diamora",
-   "objetivo_conferir": true,
+   "objetivo": "Matar Diamora, Song of Death (libera a Shoreline Hideout)",
    "itens": [
     {
      "tipo": "item",
@@ -1103,8 +1095,7 @@
    "ato": "Ato 4",
    "zona": "Shrike Island",
    "aliases": [],
-   "objetivo": "Explorar a Shrike Island (peça da arma)",
-   "objetivo_conferir": true,
+   "objetivo": "Matar o Scourge of the Skies na ponte estreita (peça da arma)",
    "itens": []
   },
   {
@@ -1113,7 +1104,7 @@
    "aliases": [
     "The Abandoned Prison"
    ],
-   "objetivo": "Achar a Solitary Confinement",
+   "objetivo": "Achar a entrada da Solitary Confinement",
    "itens": [
     {
      "tipo": "escolha",
@@ -1127,14 +1118,14 @@
    "ato": "Ato 4",
    "zona": "Solitary Confinement",
    "aliases": [],
-   "objetivo": "Matar The Prisoner",
+   "objetivo": "Matar The Prisoner usando a Ballista (peça da arma)",
    "itens": []
   },
   {
    "ato": "Ato 4",
    "zona": "Arastas",
    "aliases": [],
-   "objetivo": "Atravessar Arastas até The Excavation",
+   "objetivo": "Seguir o Missionary Lorandis na igreja e matar Torvian (abre The Excavation)",
    "itens": [
     {
      "tipo": "item",
@@ -1145,10 +1136,23 @@
   },
   {
    "ato": "Ato 4",
+   "zona": "The Excavation",
+   "aliases": [],
+   "objetivo": "Matar Benedictus, First Herald of Utopia e entrar no Excavated Site",
+   "itens": []
+  },
+  {
+   "ato": "Ato 4",
    "zona": "Ngakanu",
    "aliases": [],
-   "objetivo": "Entrar no Heart of the Tribe e matar o chefe do ato",
-   "objetivo_conferir": true,
+   "objetivo": "Atravessar Ngakanu até a entrada do Heart of the Tribe",
+   "itens": []
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Heart of the Tribe",
+   "aliases": [],
+   "objetivo": "Matar Tavakai (chefe do ato) e falar com o Hooded One em Kingsmarch",
    "itens": []
   },
   {
@@ -1160,6 +1164,43 @@
   },
   {
    "ato": "Interlúdio 1",
+   "zona": "Holten",
+   "aliases": [],
+   "objetivo": "Achar as entradas da Holten Estate e de Wolvenhold",
+   "itens": [
+    {
+     "tipo": "dica",
+     "texto": "Vendedor troca Greater Runes por gold",
+     "como": "Interagir com o Soul of the Ferryman"
+    }
+   ]
+  },
+  {
+   "ato": "Interlúdio 1",
+   "zona": "Holten Estate",
+   "aliases": [],
+   "objetivo": "Matar Thane Wulfric e Lady Elswyth e falar com o Renly no Refuge",
+   "itens": []
+  },
+  {
+   "ato": "Interlúdio 1",
+   "zona": "Wolvenhold",
+   "aliases": [],
+   "ids": [
+    "P1_5"
+   ],
+   "objetivo": "Matar Oswin, the Dread Warden",
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Matar Oswin, the Dread Warden",
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
+    }
+   ]
+  },
+  {
+   "ato": "Interlúdio 2",
    "zona": "Khari Crossing",
    "aliases": [
     "The Khari Crossing"
@@ -1178,13 +1219,12 @@
    ]
   },
   {
-   "ato": "Interlúdio 1",
+   "ato": "Interlúdio 2",
    "zona": "Skullmaw Stairway",
    "aliases": [
     "The Skullmaw Stairway"
    ],
-   "objetivo": "Ativar o Molten Shrine",
-   "objetivo_conferir": true,
+   "objetivo": "Seguir o caminho até o Molten One's Gift no final",
    "itens": [
     {
      "tipo": "buff",
@@ -1195,7 +1235,7 @@
    ]
   },
   {
-   "ato": "Interlúdio 1",
+   "ato": "Interlúdio 2",
    "zona": "Qimah",
    "aliases": [
     "Qimah Seven Pillars",
@@ -1214,7 +1254,7 @@
    ]
   },
   {
-   "ato": "Interlúdio 2",
+   "ato": "Interlúdio 3",
    "zona": "Kriar Village",
    "aliases": [],
    "objetivo": "Matar Lythara, the Wayward Spear",
@@ -1228,7 +1268,7 @@
    ]
   },
   {
-   "ato": "Interlúdio 2",
+   "ato": "Interlúdio 3",
    "zona": "Howling Caves",
    "aliases": [
     "The Howling Caves"
@@ -1244,7 +1284,7 @@
    ]
   },
   {
-   "ato": "Interlúdio 2",
+   "ato": "Interlúdio 3",
    "zona": "Kriar Peaks",
    "aliases": [
     "The Kriar Peaks"
@@ -1255,37 +1295,6 @@
      "tipo": "item",
      "texto": "Item único grátis",
      "como": "Falar com Elder Madox"
-    }
-   ]
-  },
-  {
-   "ato": "Interlúdio 3",
-   "zona": "Holten",
-   "aliases": [],
-   "objetivo": "Achar a entrada de Wolvenhold",
-   "objetivo_conferir": true,
-   "itens": [
-    {
-     "tipo": "dica",
-     "texto": "Vendedor troca Greater Runes por gold",
-     "como": "Interagir com o Soul of the Ferryman"
-    }
-   ]
-  },
-  {
-   "ato": "Interlúdio 3",
-   "zona": "Wolvenhold",
-   "aliases": [],
-   "ids": [
-    "P1_5"
-   ],
-   "objetivo": "Matar Oswin, the Dread Warden",
-   "itens": [
-    {
-     "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
-     "como": "Matar Oswin, the Dread Warden",
-     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
    ]
   }
