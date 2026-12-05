@@ -46,6 +46,13 @@ jobs:
           }
           Get-ChildItem -Recurse preview-shots
 
+      - name: Baixar dados oficiais do trade (ícones)
+        shell: pwsh
+        run: |
+          $h = @{ "User-Agent" = "WanderlustHelper/1.0 (github.com/guilhermchd/campaigncheck)" }
+          Invoke-WebRequest -Uri "https://www.pathofexile.com/api/trade2/data/static" -Headers $h -OutFile preview-shots/static.json
+          Invoke-WebRequest -Uri "https://www.pathofexile.com/api/trade2/data/items" -Headers $h -OutFile preview-shots/items.json
+
       - name: Salvar prints na branch
         shell: pwsh
         run: |
