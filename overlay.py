@@ -1067,14 +1067,17 @@ def rodar():
         t.pack(side="left", fill="x", expand=True)
         ligar(t)
 
-        def ajustar():
+        def ajustar(_e=None):
+            """Altura = número de linhas depois da quebra; refeito quando a largura muda."""
             try:
-                t.update_idletasks()
                 n = t.count("1.0", "end-1c", "displaylines")
                 n = n[0] if isinstance(n, (tuple, list)) else n
-                t.configure(height=max(1, int(n or 1)))
-            except tk.TclError:
+                n = max(1, int(n or 1))
+                if int(t.cget("height")) != n:
+                    t.configure(height=n)
+            except (tk.TclError, ValueError):
                 pass
+        t.bind("<Configure>", ajustar, add="+")
         root.after(1, ajustar)
         return t
 
