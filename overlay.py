@@ -588,7 +588,11 @@ class Dados:
         z = self.zona(nome)
         return (norm(z["zona"]) if z else norm(nome)), z
 
+    PRIORIDADE = {"pontos": 0, "buff": 0, "res": 0, "escolha": 0, "desbloqueio": 1,
+                  "gema": 2, "suporte": 2, "item": 3, "dica": 4, "nota": 5}
+
     def itens(self, nome):
+        """Itens da zona, bônus permanentes primeiro (depois desbloqueios, gemas, itens, dicas)."""
         saida = []
         chave_z, z = self._chave_zona(nome)
         if z:
@@ -597,6 +601,7 @@ class Dados:
         for txt in self.notas.get(chave_z, {}).get("notas", []):
             saida.append({"tipo": "nota", "texto": txt, "como": "",
                           "chave": f"{chave_z}|nota|{txt}"})
+        saida.sort(key=lambda it: self.PRIORIDADE.get(it.get("tipo"), 3))
         return saida
 
     def zonas_do_ato(self, ato):
@@ -1112,14 +1117,16 @@ def rodar():
             return None
         lado, pz, pit = px
         cor_seta = COR_ACENTO_TXT if lado == "frente" else "#ffb703"
+        lbl("Próxima recompensa" if lado == "frente" else "Ficou pra trás",
+            COR_SUB if lado == "frente" else "#ffb703", fonte("texto", 11))
+        f = quadro()
         k = escala
         c = tk.Canvas(f, width=e(24), height=e(14), bg=COR_FUNDO, highlightthickness=0)
         c.pack(side="left", anchor="n", pady=(e(4), 0))
         ligar(c)
         c.create_line(1 * k, 7 * k, 17 * k, 7 * k, fill=cor_seta, width=max(1.2, 1.6 * k))
         c.create_line(12 * k, 2 * k, 17 * k, 7 * k, 12 * k, 12 * k, fill=cor_seta, width=max(1.2, 1.6 * k))
-        prefixo = "" if lado == "frente" else "Ficou pra trás: "
-        nome = f"{prefixo}{pz['zona']} · "
+        nome = f"{pz['zona']} · "
         fn = tkfont.Font(root=root, font=fonte("texto", 14))
         lbl(nome, COR_TITULO if lado == "frente" else "#ffb703", fonte("texto", 14), f, lado="left",
             anchor="n")
