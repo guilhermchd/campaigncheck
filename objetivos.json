@@ -14,6 +14,17 @@
  "zonas": [
   {
    "ato": "Ato 1",
+   "zona": "Clearfell Encampment",
+   "aliases": [],
+   "ids": [
+    "G1_town"
+   ],
+   "cidade": true,
+   "objetivo": "",
+   "itens": []
+  },
+  {
+   "ato": "Ato 1",
    "zona": "The Riverbank",
    "aliases": [
     "Riverbank"
@@ -21,7 +32,7 @@
    "ids": [
     "G1_1"
    ],
-   "objetivo": "Matar The Bloated Miller e seguir para o acampamento",
+   "objetivo": "Matar {The Bloated Miller} e seguir para o acampamento",
    "itens": []
   },
   {
@@ -31,7 +42,7 @@
    "ids": [
     "G1_2"
    ],
-   "objetivo": "Atravessar até The Grelwood (Mud Burrow é opcional)",
+   "objetivo": "Atravessar até {The Grelwood} ({Mud Burrow} é opcional)",
    "itens": [
     {
      "tipo": "res",
@@ -52,7 +63,7 @@
    "aliases": [
     "The Mud Burrow"
    ],
-   "objetivo": "Opcional: matar The Devourer",
+   "objetivo": "Opcional: matar {The Devourer}",
    "itens": [
     {
      "tipo": "gema",
@@ -75,7 +86,7 @@
    "ids": [
     "G1_4"
    ],
-   "objetivo": "Achar a Árvore das Almas e a entrada de The Red Vale (volte aqui com as Rune Spikes)",
+   "objetivo": "Achar a {Árvore das Almas} e a entrada de {The Red Vale} (volte aqui com as {Rune Spikes})",
    "itens": [
     {
      "tipo": "item",
@@ -102,7 +113,7 @@
    "ids": [
     "G1_5"
    ],
-   "objetivo": "Ativar os 3 Obelisks of Rust, matar The Rust King e levar as runas ao Renly",
+   "objetivo": "Ativar os 3 {Obelisks of Rust}, matar {The Rust King} e levar as runas ao {Renly}",
    "itens": [
     {
      "tipo": "item",
@@ -124,7 +135,7 @@
    "ids": [
     "G1_6"
    ],
-   "objetivo": "Atravessar até o Cemetery of the Eternals",
+   "objetivo": "Atravessar até o {Cemetery of the Eternals}",
    "itens": [
     {
      "tipo": "suporte",
@@ -140,7 +151,7 @@
    "ids": [
     "G1_7"
    ],
-   "objetivo": "Pegar as 2 chaves (Tomb e Mausoleum) e abrir o portão do Memorial",
+   "objetivo": "Pegar as 2 chaves ({Tomb} e {Mausoleum}) e abrir o portão do {Memorial}",
    "itens": [
     {
      "tipo": "item",
@@ -162,7 +173,7 @@
    "ids": [
     "G1_9"
    ],
-   "objetivo": "Matar Asinia, the Praetor's Consort (1ª chave)",
+   "objetivo": "Matar {Asinia, the Praetor's Consort} (1ª chave)",
    "itens": [
     {
      "tipo": "suporte",
@@ -180,7 +191,7 @@
    "ids": [
     "G1_8"
    ],
-   "objetivo": "Matar Draven, the Eternal Praetor (2ª chave)",
+   "objetivo": "Matar {Draven, the Eternal Praetor} (2ª chave)",
    "itens": []
   },
   {
@@ -192,7 +203,7 @@
    "ids": [
     "G1_11"
    ],
-   "objetivo": "Atravessar até Ogham (Freythorn é opcional)",
+   "objetivo": "Atravessar até {Ogham} ({Freythorn} é opcional)",
    "itens": [
     {
      "tipo": "pontos",
@@ -220,7 +231,7 @@
    "ids": [
     "G1_12"
    ],
-   "objetivo": "Opcional: fazer os 3 rituais e matar The King in the Mists",
+   "objetivo": "Opcional: fazer os 3 rituais e matar {The King in the Mists}",
    "itens": [
     {
      "tipo": "buff",
@@ -237,7 +248,7 @@
    "ids": [
     "G1_13_1"
    ],
-   "objetivo": "Atravessar até Ogham Village",
+   "objetivo": "Atravessar até {Ogham Village}",
    "itens": [
     {
      "tipo": "pontos",
@@ -259,7 +270,7 @@
    "ids": [
     "G1_13_2"
    ],
-   "objetivo": "Matar The Executioner e libertar a Leitis",
+   "objetivo": "Matar {The Executioner} e libertar a {Leitis}",
    "itens": [
     {
      "tipo": "desbloqueio",
@@ -294,7 +305,7 @@
    "ids": [
     "G1_14"
    ],
-   "objetivo": "Chegar à entrada do Ogham Manor",
+   "objetivo": "Chegar à entrada do {Ogham Manor}",
    "itens": [
     {
      "tipo": "suporte",
@@ -310,7 +321,7 @@
    "ids": [
     "G1_15"
    ],
-   "objetivo": "Matar Count Geonor (chefe do ato)",
+   "objetivo": "Matar {Count Geonor} (chefe do ato)",
    "itens": [
     {
      "tipo": "buff",
@@ -329,7 +340,7 @@
    "ids": [
     "G2_1"
    ],
-   "objetivo": "Matar Rathbreaker e falar com o Hooded One",
+   "objetivo": "Matar {Rathbreaker} e falar com o {Hooded One}",
    "itens": [
     {
      "tipo": "suporte",
@@ -349,7 +360,7 @@
    "aliases": [
     "Ardura Caravan"
    ],
-   "objetivo": "Cidade: falar com o Zarka depois de cada região para pegar as gemas",
+   "objetivo": "Cidade: falar com o {Zarka} depois de cada região para pegar as gemas",
    "itens": [
     {
      "tipo": "gema",
@@ -371,13 +382,14 @@
      "texto": "Uncut Support Gem (T2)",
      "como": "Zarka — depois do The Titan Grotto"
     }
-   ]
+   ],
+   "cidade": true
   },
   {
    "ato": "Ato 2",
    "zona": "Mawdun Quarry",
    "aliases": [],
-   "objetivo": "Atravessar até a Mawdun Mine",
+   "objetivo": "Atravessar até a {Mawdun Mine}",
    "itens": [
     {
      "tipo": "item",
@@ -390,7 +402,7 @@
    "ato": "Ato 2",
    "zona": "Mawdun Mine",
    "aliases": [],
-   "objetivo": "Matar Rudja, the Dread Engineer",
+   "objetivo": "Matar {Rudja, the Dread Engineer}",
    "itens": [
     {
      "tipo": "gema",
@@ -406,20 +418,11 @@
   },
   {
    "ato": "Ato 2",
-   "zona": "The Halani Gates",
-   "aliases": [
-    "Halani Gates"
-   ],
-   "objetivo": "Ajudar a Sekhema Asala a abrir os portões",
-   "itens": []
-  },
-  {
-   "ato": "Ato 2",
    "zona": "Traitor's Passage",
    "aliases": [
     "The Traitor's Passage"
    ],
-   "objetivo": "Opcional: matar Balbala (libera o Trial of the Sekhemas)",
+   "objetivo": "Opcional: matar {Balbala} (libera o {Trial of the Sekhemas})",
    "itens": [
     {
      "tipo": "gema",
@@ -435,11 +438,20 @@
   },
   {
    "ato": "Ato 2",
+   "zona": "The Halani Gates",
+   "aliases": [
+    "Halani Gates"
+   ],
+   "objetivo": "Ajudar a {Sekhema Asala} a abrir os portões",
+   "itens": []
+  },
+  {
+   "ato": "Ato 2",
    "zona": "Mastodon Badlands",
    "aliases": [
     "The Mastodon Badlands"
    ],
-   "objetivo": "Atravessar até The Bone Pits",
+   "objetivo": "Atravessar até {The Bone Pits}",
    "itens": [
     {
      "tipo": "suporte",
@@ -459,7 +471,7 @@
    "aliases": [
     "Bone Pits"
    ],
-   "objetivo": "Matar Iktab e Ekbab",
+   "objetivo": "Matar {Iktab} e {Ekbab}",
    "itens": [
     {
      "tipo": "item",
@@ -475,7 +487,7 @@
    "ids": [
     "G2_4_1"
    ],
-   "objetivo": "Atravessar até The Lost City",
+   "objetivo": "Atravessar até {The Lost City}",
    "itens": [
     {
      "tipo": "pontos",
@@ -506,7 +518,7 @@
    "aliases": [
     "Lost City"
    ],
-   "objetivo": "Seguir para os Buried Shrines",
+   "objetivo": "Seguir para os {Buried Shrines}",
    "itens": [
     {
      "tipo": "gema",
@@ -526,7 +538,7 @@
    "aliases": [
     "Buried Shrines"
    ],
-   "objetivo": "Matar Azarian, the Forsaken Son",
+   "objetivo": "Matar {Azarian, the Forsaken Son}",
    "itens": [
     {
      "tipo": "item",
@@ -546,7 +558,7 @@
    "aliases": [
     "The Valley of the Titans"
    ],
-   "objetivo": "Seguir para The Titan Grotto",
+   "objetivo": "Seguir para {The Titan Grotto}",
    "itens": [
     {
      "tipo": "buff",
@@ -572,7 +584,7 @@
    "aliases": [
     "Titan Grotto"
    ],
-   "objetivo": "Matar Zalmarath, the Colossus",
+   "objetivo": "Matar {Zalmarath, the Colossus}",
    "itens": [
     {
      "tipo": "item",
@@ -591,7 +603,7 @@
    "ato": "Ato 2",
    "zona": "Deshar",
    "aliases": [],
-   "objetivo": "Atravessar até o Path of Mourning",
+   "objetivo": "Atravessar até o {Path of Mourning}",
    "itens": [
     {
      "tipo": "pontos",
@@ -617,7 +629,7 @@
    "aliases": [
     "Path of Mourning"
    ],
-   "objetivo": "Seguir para The Spires of Deshar",
+   "objetivo": "Seguir para {The Spires of Deshar}",
    "itens": [
     {
      "tipo": "suporte",
@@ -632,7 +644,7 @@
    "aliases": [
     "Spires of Deshar"
    ],
-   "objetivo": "Matar Tor Gul, the Defiler",
+   "objetivo": "Matar {Tor Gul, the Defiler}",
    "itens": [
     {
      "tipo": "res",
@@ -648,7 +660,7 @@
    "aliases": [
     "Dreadnought"
    ],
-   "objetivo": "Matar Jamanra, the Abomination (chefe do ato)",
+   "objetivo": "Matar {Jamanra, the Abomination} (chefe do ato)",
    "itens": []
   },
   {
@@ -657,7 +669,7 @@
    "aliases": [
     "The Sandswept Marsh"
    ],
-   "objetivo": "Atravessar até o Ziggurat Encampment",
+   "objetivo": "Atravessar até o {Ziggurat Encampment}",
    "itens": [
     {
      "tipo": "gema",
@@ -673,6 +685,17 @@
   },
   {
    "ato": "Ato 3",
+   "zona": "Ziggurat Encampment",
+   "aliases": [],
+   "ids": [
+    "G3_town"
+   ],
+   "cidade": true,
+   "objetivo": "",
+   "itens": []
+  },
+  {
+   "ato": "Ato 3",
    "zona": "Jungle Ruins",
    "aliases": [
     "The Jungle Ruins"
@@ -680,7 +703,7 @@
    "ids": [
     "G3_3"
    ],
-   "objetivo": "Achar a entrada dos Infested Barrens",
+   "objetivo": "Achar a entrada dos {Infested Barrens}",
    "itens": [
     {
      "tipo": "pontos",
@@ -710,7 +733,7 @@
    "ids": [
     "G3_4"
    ],
-   "objetivo": "Opcional: Venom Vial para a Servi (bônus permanente)",
+   "objetivo": "Opcional: {Venom Vial} para a {Servi} (bônus permanente)",
    "itens": [
     {
      "tipo": "escolha",
@@ -726,7 +749,7 @@
    "aliases": [
     "The Infested Barrens"
    ],
-   "objetivo": "Achar o Canal Mechanism (perto do waypoint) e invocar a Alva",
+   "objetivo": "Achar o {Canal Mechanism} (perto do waypoint) e invocar a {Alva}",
    "itens": [
     {
      "tipo": "dica",
@@ -741,7 +764,7 @@
    "aliases": [
     "The Chimeral Wetlands"
    ],
-   "objetivo": "Matar Xyclucian, the Chimera, que guarda a entrada do Machinarium",
+   "objetivo": "Matar {Xyclucian, the Chimera}, que guarda a entrada do {Machinarium}",
    "itens": [
     {
      "tipo": "item",
@@ -763,7 +786,7 @@
    "aliases": [
     "Jinquani's Machinarium"
    ],
-   "objetivo": "Pôr o Small Soul Core no Stone Altar e vencer os Stone Sentinels",
+   "objetivo": "Pôr o {Small Soul Core} no {Stone Altar} e vencer os {Stone Sentinels}",
    "itens": [
     {
      "tipo": "res",
@@ -779,7 +802,7 @@
    "aliases": [
     "Jinquani's Sanctum"
    ],
-   "objetivo": "Juntar os Medium Soul Cores, matar Zicoatl e levar o Large Soul Core ao altar dos Infested Barrens",
+   "objetivo": "Juntar os {Medium Soul Cores}, matar {Zicoatl} e levar o {Large Soul Core} ao altar dos {Infested Barrens}",
    "itens": [
     {
      "tipo": "gema",
@@ -803,7 +826,7 @@
    "ids": [
     "G3_7"
    ],
-   "objetivo": "Opcional: matar Ignagduk, the Bog Witch",
+   "objetivo": "Opcional: matar {Ignagduk, the Bog Witch}",
    "itens": [
     {
      "tipo": "buff",
@@ -828,7 +851,7 @@
    "aliases": [
     "Drowned City"
    ],
-   "objetivo": "Atravessar até o Apex of Filth",
+   "objetivo": "Atravessar até o {Apex of Filth}",
    "itens": []
   },
   {
@@ -837,7 +860,7 @@
    "aliases": [
     "The Apex of Filth"
    ],
-   "objetivo": "Matar a Queen of Filth e pegar o Temple Door Idol",
+   "objetivo": "Matar a {Queen of Filth} e pegar o {Temple Door Idol}",
    "itens": []
   },
   {
@@ -846,7 +869,7 @@
    "aliases": [
     "The Temple of Kopec"
    ],
-   "objetivo": "Matar Ketzuli e voltar pelo elevador para entrar no portal de Utzaal",
+   "objetivo": "Matar {Ketzuli} e voltar pelo elevador para entrar no portal de {Utzaal}",
    "itens": [
     {
      "tipo": "gema",
@@ -860,7 +883,7 @@
    "ato": "Ato 3",
    "zona": "Utzaal",
    "aliases": [],
-   "objetivo": "Matar Viper Napuatzi no Legion Blockade e seguir para Aggorat",
+   "objetivo": "Matar {Viper Napuatzi} no {Legion Blockade} e seguir para {Aggorat}",
    "itens": [
     {
      "tipo": "suporte",
@@ -877,25 +900,11 @@
   },
   {
    "ato": "Ato 3",
-   "zona": "Aggorat",
-   "aliases": [],
-   "objetivo": "Achar a entrada de The Black Chambers",
-   "itens": [
-    {
-     "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
-     "como": "Oferecer o Sacrificial Heart no altar",
-     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
-    }
-   ]
-  },
-  {
-   "ato": "Ato 3",
    "zona": "The Molten Vault",
    "aliases": [
     "Molten Vault"
    ],
-   "objetivo": "Opcional: matar Mektul (Bancada de Reforge)",
+   "objetivo": "Opcional: matar {Mektul} (Bancada de Reforge)",
    "itens": [
     {
      "tipo": "desbloqueio",
@@ -912,11 +921,25 @@
   },
   {
    "ato": "Ato 3",
+   "zona": "Aggorat",
+   "aliases": [],
+   "objetivo": "Achar a entrada de {The Black Chambers}",
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Oferecer o Sacrificial Heart no altar",
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
    "zona": "The Black Chambers",
    "aliases": [
     "Black Chambers"
    ],
-   "objetivo": "Matar Doryani no Testing Pit (chefe do ato)",
+   "objetivo": "Matar {Doryani} no {Testing Pit} (chefe do ato)",
    "itens": []
   },
   {
@@ -926,7 +949,7 @@
    "ids": [
     "G4_town"
    ],
-   "objetivo": "Falar com o Makoru no barco para escolher a próxima ilha",
+   "objetivo": "Falar com o {Makoru} no barco para escolher a próxima ilha",
    "itens": [
     {
      "tipo": "pontos",
@@ -934,20 +957,21 @@
      "como": "Voltar ao Hooded One depois dos 3 Interlúdios",
      "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
-   ]
+   ],
+   "cidade": true
   },
   {
    "ato": "Ato 4",
    "zona": "Kedge Bay",
    "aliases": [],
-   "objetivo": "Achar a entrada de Journey's End (Torn Map Piece no Dead Man's Chest)",
+   "objetivo": "Achar a entrada de {Journey's End} ({Torn Map Piece} no {Dead Man's Chest})",
    "itens": []
   },
   {
    "ato": "Ato 4",
    "zona": "Journey's End",
    "aliases": [],
-   "objetivo": "Matar Omniphobia, Fear Manifest",
+   "objetivo": "Matar {Omniphobia, Fear Manifest}",
    "itens": [
     {
      "tipo": "pontos",
@@ -966,7 +990,7 @@
    "ids": [
     "G4_1_1"
    ],
-   "objetivo": "Achar a entrada das Volcanic Warrens",
+   "objetivo": "Achar a entrada das {Volcanic Warrens}",
    "itens": [
     {
      "tipo": "item",
@@ -992,7 +1016,7 @@
    "aliases": [
     "The Volcanic Warrens"
    ],
-   "objetivo": "Matar Krutog, Lord of Kin no Tyrant's Throne (peça da arma)",
+   "objetivo": "Matar {Krutog, Lord of Kin} no {Tyrant's Throne} (peça da arma)",
    "itens": [
     {
      "tipo": "item",
@@ -1003,12 +1027,71 @@
   },
   {
    "ato": "Ato 4",
+   "zona": "Whakapanu Island",
+   "aliases": [],
+   "objetivo": "Matar o {Great White One} ({Shark Fin}) e achar as {Singing Caverns}",
+   "itens": [
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (nv 4)",
+     "como": "Crab Cave",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Singing Caverns",
+   "aliases": [
+    "The Singing Caverns"
+   ],
+   "objetivo": "Matar {Diamora, Song of Death} (libera a {Shoreline Hideout})",
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Amuleto raro com All-Resistance",
+     "como": "Pérola da Beckoning Clam — entregar ao Rog em Kingsmarch"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Shrike Island",
+   "aliases": [],
+   "objetivo": "Matar o {Scourge of the Skies} na ponte estreita (peça da arma)",
+   "itens": []
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Abandoned Prison",
+   "aliases": [
+    "The Abandoned Prison"
+   ],
+   "objetivo": "Achar a entrada da {Solitary Confinement}",
+   "itens": [
+    {
+     "tipo": "escolha",
+     "texto": "+30% Mana OU +30% Vida recuperada de frascos (trocável)",
+     "como": "Achar a Goddess of Justice",
+     "detectar": "Flask|Frasco"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Solitary Confinement",
+   "aliases": [],
+   "objetivo": "Matar {The Prisoner} usando a {Ballista} (peça da arma)",
+   "itens": []
+  },
+  {
+   "ato": "Ato 4",
    "zona": "Eye of Hinekora",
    "aliases": [
     "The Eye of Hinekora",
     "The Silent Hall"
    ],
-   "objetivo": "Falar com Matiki e usar o Well of Passing (Tests of Mettle)",
+   "objetivo": "Falar com {Matiki} e usar o {Well of Passing} ({Tests of Mettle})",
    "itens": [
     {
      "tipo": "buff",
@@ -1024,7 +1107,7 @@
    "aliases": [
     "The Halls of the Dead"
    ],
-   "objetivo": "Completar os testes de Tawhoa, Tasalio e Ngamahu",
+   "objetivo": "Completar os testes de {Tawhoa}, {Tasalio} e {Ngamahu}",
    "itens": [
     {
      "tipo": "escolha",
@@ -1052,7 +1135,7 @@
    "aliases": [
     "The Trail of the Ancestors"
    ],
-   "objetivo": "Matar Yama the White",
+   "objetivo": "Matar {Yama the White}",
    "itens": [
     {
      "tipo": "pontos",
@@ -1064,68 +1147,9 @@
   },
   {
    "ato": "Ato 4",
-   "zona": "Whakapanu Island",
-   "aliases": [],
-   "objetivo": "Matar o Great White One (Shark Fin) e achar as Singing Caverns",
-   "itens": [
-    {
-     "tipo": "suporte",
-     "texto": "Uncut Support Gem (nv 4)",
-     "como": "Crab Cave",
-     "conferir": true
-    }
-   ]
-  },
-  {
-   "ato": "Ato 4",
-   "zona": "Singing Caverns",
-   "aliases": [
-    "The Singing Caverns"
-   ],
-   "objetivo": "Matar Diamora, Song of Death (libera a Shoreline Hideout)",
-   "itens": [
-    {
-     "tipo": "item",
-     "texto": "Amuleto raro com All-Resistance",
-     "como": "Pérola da Beckoning Clam — entregar ao Rog em Kingsmarch"
-    }
-   ]
-  },
-  {
-   "ato": "Ato 4",
-   "zona": "Shrike Island",
-   "aliases": [],
-   "objetivo": "Matar o Scourge of the Skies na ponte estreita (peça da arma)",
-   "itens": []
-  },
-  {
-   "ato": "Ato 4",
-   "zona": "Abandoned Prison",
-   "aliases": [
-    "The Abandoned Prison"
-   ],
-   "objetivo": "Achar a entrada da Solitary Confinement",
-   "itens": [
-    {
-     "tipo": "escolha",
-     "texto": "+30% Mana OU +30% Vida recuperada de frascos (trocável)",
-     "como": "Achar a Goddess of Justice",
-     "detectar": "Flask|Frasco"
-    }
-   ]
-  },
-  {
-   "ato": "Ato 4",
-   "zona": "Solitary Confinement",
-   "aliases": [],
-   "objetivo": "Matar The Prisoner usando a Ballista (peça da arma)",
-   "itens": []
-  },
-  {
-   "ato": "Ato 4",
    "zona": "Arastas",
    "aliases": [],
-   "objetivo": "Seguir o Missionary Lorandis na igreja e matar Torvian (abre The Excavation)",
+   "objetivo": "Seguir o {Missionary Lorandis} na igreja e matar {Torvian} (abre {The Excavation})",
    "itens": [
     {
      "tipo": "item",
@@ -1138,35 +1162,46 @@
    "ato": "Ato 4",
    "zona": "The Excavation",
    "aliases": [],
-   "objetivo": "Matar Benedictus, First Herald of Utopia e entrar no Excavated Site",
+   "objetivo": "Matar {Benedictus, First Herald of Utopia} e entrar no {Excavated Site}",
    "itens": []
   },
   {
    "ato": "Ato 4",
    "zona": "Ngakanu",
    "aliases": [],
-   "objetivo": "Atravessar Ngakanu até a entrada do Heart of the Tribe",
+   "objetivo": "Atravessar {Ngakanu} até a entrada do {Heart of the Tribe}",
    "itens": []
   },
   {
    "ato": "Ato 4",
    "zona": "Heart of the Tribe",
    "aliases": [],
-   "objetivo": "Matar Tavakai (chefe do ato) e falar com o Hooded One em Kingsmarch",
+   "objetivo": "Matar {Tavakai} (chefe do ato) e falar com o {Hooded One} em {Kingsmarch}",
    "itens": []
   },
   {
    "ato": "Ato 4",
    "zona": "Plunder's Point",
    "aliases": [],
-   "objetivo": "Opcional: abre com os 4 Torn Map Pieces",
+   "objetivo": "Opcional: abre com os 4 {Torn Map Pieces}",
+   "itens": []
+  },
+  {
+   "ato": "Interlúdio 1",
+   "zona": "The Refuge",
+   "aliases": [
+    "Refuge"
+   ],
+   "ids": [],
+   "cidade": true,
+   "objetivo": "",
    "itens": []
   },
   {
    "ato": "Interlúdio 1",
    "zona": "Holten",
    "aliases": [],
-   "objetivo": "Achar as entradas da Holten Estate e de Wolvenhold",
+   "objetivo": "Achar as entradas da {Holten Estate} e de {Wolvenhold}",
    "itens": [
     {
      "tipo": "dica",
@@ -1177,19 +1212,12 @@
   },
   {
    "ato": "Interlúdio 1",
-   "zona": "Holten Estate",
-   "aliases": [],
-   "objetivo": "Matar Thane Wulfric e Lady Elswyth e falar com o Renly no Refuge",
-   "itens": []
-  },
-  {
-   "ato": "Interlúdio 1",
    "zona": "Wolvenhold",
    "aliases": [],
    "ids": [
     "P1_5"
    ],
-   "objetivo": "Matar Oswin, the Dread Warden",
+   "objetivo": "Matar {Oswin, the Dread Warden}",
    "itens": [
     {
      "tipo": "pontos",
@@ -1200,6 +1228,13 @@
    ]
   },
   {
+   "ato": "Interlúdio 1",
+   "zona": "Holten Estate",
+   "aliases": [],
+   "objetivo": "Matar {Thane Wulfric} e {Lady Elswyth} e falar com o {Renly} no {Refuge}",
+   "itens": []
+  },
+  {
    "ato": "Interlúdio 2",
    "zona": "Khari Crossing",
    "aliases": [
@@ -1208,7 +1243,7 @@
    "ids": [
     "P2_1"
    ],
-   "objetivo": "Matar Akthi e Anundr e falar com Risu",
+   "objetivo": "Matar {Akthi} e {Anundr} e falar com {Risu}",
    "itens": [
     {
      "tipo": "pontos",
@@ -1224,7 +1259,7 @@
    "aliases": [
     "The Skullmaw Stairway"
    ],
-   "objetivo": "Seguir o caminho até o Molten One's Gift no final",
+   "objetivo": "Seguir o caminho até o {Molten One's Gift} no final",
    "itens": [
     {
      "tipo": "buff",
@@ -1257,7 +1292,7 @@
    "ato": "Interlúdio 3",
    "zona": "Kriar Village",
    "aliases": [],
-   "objetivo": "Matar Lythara, the Wayward Spear",
+   "objetivo": "Matar {Lythara, the Wayward Spear}",
    "itens": [
     {
      "tipo": "buff",
@@ -1273,7 +1308,7 @@
    "aliases": [
     "The Howling Caves"
    ],
-   "objetivo": "Matar The Abominable Yeti",
+   "objetivo": "Matar {The Abominable Yeti}",
    "itens": [
     {
      "tipo": "pontos",
@@ -1289,7 +1324,7 @@
    "aliases": [
     "The Kriar Peaks"
    ],
-   "objetivo": "Falar com Elder Madox (item único grátis)",
+   "objetivo": "Falar com {Elder Madox} (item único grátis)",
    "itens": [
     {
      "tipo": "item",

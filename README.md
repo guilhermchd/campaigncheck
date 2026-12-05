@@ -32,6 +32,14 @@ Abaixo do nome de cada zona aparece o objetivo principal dela na campanha (ex.: 
 "Ativar os 3 obeliscos de runa e matar The Rust King"), inclusive em zonas sem recompensa
 garantida. Fica no campo `objetivo` do `objetivos.json`.
 
+Nomes entre chaves no `objetivo` (`Matar {The Rust King}`) aparecem destacados em dourado.
+
+## Rota e cidades
+A ordem das zonas de cada ato no `objetivos.json` é a **rota recomendada** (no Ato 2: Bone Pits →
+Keth → Valley of the Titans por último, por causa das relíquias e do nível da gema da Kabala;
+no Ato 4: Kedge Bay/Journey's End primeiro, Arastas e Ngakanu no fim). Nas cidades o overlay
+mostra **Ir para …**: a próxima zona da rota depois da mais avançada que o personagem já visitou.
+
 ## Tamanho
 Ícone da bandeja → **Tamanho**: Normal (100%), Compacto (85%), Pequeno (75%, padrão) ou Mínimo (65%).
 
