@@ -377,6 +377,8 @@ def nome_icone(it):
     """Nome do item na lista oficial do trade da GGG, para achar o ícone. None = sem ícone."""
     if it.get("icone"):
         return it["icone"]
+    if it.get("tipo") == "pontos":
+        return "embutido:livro-de-pontos"          # Book of Specialisation (vai junto no .exe)
     t = it.get("texto", "")
     if it.get("tipo") in ("gema", "suporte", "buff"):
         if "Uncut Spirit Gem" in t:
@@ -394,6 +396,8 @@ def nome_icone(it):
 
 
 def arquivo_icone(nome):
+    if nome.startswith("embutido:"):
+        return os.path.join(RECURSOS, "icones_embutidos", nome.split(":", 1)[1] + ".png")
     return os.path.join(DADOS_DIR, "icones", re.sub(r"[^a-z0-9]+", "-", nome.lower()).strip("-") + ".png")
 
 
@@ -943,7 +947,7 @@ def rodar():
     threading.Thread(target=thread_log, daemon=True,
                      args=(caminho, fila, LogParser(cfg["padroes_entrada"]), parar)).start()
     nomes_icones = sorted({n for z in dados.obj.get("zonas", []) for it in z.get("itens", [])
-                           if (n := nome_icone(it))})
+                           if (n := nome_icone(it)) and not n.startswith("embutido:")})
     threading.Thread(target=thread_icones, daemon=True, args=(nomes_icones, fila)).start()
     if PREVIEW:
         cfg["sempre_visivel"] = True
