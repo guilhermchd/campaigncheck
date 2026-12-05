@@ -1,0 +1,1 @@
+hwnd=131474 exstyle=0x80088 toolwindow=True appwindow=False transparente=False
