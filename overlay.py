@@ -8,9 +8,9 @@ jogo tudo o que é garantido ali (pontos de Weapon Set, buffs, gemas, itens...).
 - Atualiza os dados (objetivos.json) direto do repositório no GitHub.
 - Atualiza o próprio .exe quando sai uma versão nova (GitHub Releases).
 
-Dados do usuário ficam em %APPDATA%\\OverlayCampanhaPoE2:
-  config.json, progresso.json, notas.json, zonas_novas.json,
-  objetivos.json (cópia baixada do repositório), obs_objetivos.txt
+Dados do usuário ficam em %APPDATA%\\WanderlustHelper:
+  config.json, progresso.json, notas.json, zonas_novas.json, ids_aprendidos.json,
+  objetivos.json (cópia baixada do repositório), icones/, obs_objetivos.txt
 """
 import json
 import os
@@ -82,7 +82,6 @@ DEFAULT_CONFIG = {
         "modo_mover": "f3",
         "nota": "f4",
         "resumo_ato": "f5",
-        "marcar_proximo": "f6",
     },
     "padroes_entrada": [r"\] : You have entered (.+?)\.?\s*$"],
     "atualizar_dados": True,
@@ -918,6 +917,7 @@ def rodar():
            "atalhos": {**DEFAULT_CONFIG["atalhos"], **cfg.get("atalhos", {})}}
     if cfg.get("opacidade") == 0.88:          # padrão antigo: o fundo atrapalhava a leitura
         cfg["opacidade"] = DEFAULT_CONFIG["opacidade"]
+    cfg["atalhos"].pop("marcar_proximo", None)   # F6 saiu: marcava itens sem querer
 
     carregar_fontes()
     root = tk.Tk()
@@ -968,7 +968,13 @@ def rodar():
     root.overrideredirect(True)
     root.attributes("-topmost", True)
     root.configure(bg=COR_BORDA)
-    root.geometry(f"+{cfg['posicao'][0]}+{cfg['posicao'][1]}")
+    px, py = cfg["posicao"]
+    if IS_WIN:
+        vx, vy = user32.GetSystemMetrics(76), user32.GetSystemMetrics(77)      # área de todos os monitores
+        vw, vh = user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)
+        if not (vx <= px < vx + vw - 50 and vy <= py < vy + vh - 50):
+            px, py = DEFAULT_CONFIG["posicao"]
+    root.geometry(f"+{px}+{py}")
     escala = max(0.5, float(cfg.get("escala", 1.0)) * cfg["tamanho_fonte"] / 11)
 
     def e(n):
@@ -1241,13 +1247,13 @@ def rodar():
         caixinhas.clear()
         obs = []
         if dados.erro:
-            lbl("Erro no objetivos.json: " + dados.erro, COR_ERRO, fonte("texto", 12), pady=(0, 6))
+            lbl("Erro no objetivos.json: " + dados.erro, COR_ERRO, fonte("texto", 12), pady=(0, e(6)))
         if est["erro"]:
-            lbl(est["erro"], COR_ERRO, fonte("texto", 12), pady=(0, 6))
+            lbl(est["erro"], COR_ERRO, fonte("texto", 12), pady=(0, e(6)))
         if est["carregando"]:
-            lbl("Lendo o histórico do jogo…", COR_SUB, fonte("texto", 12, "italic"), pady=(0, 6))
+            lbl("Lendo o histórico do jogo…", COR_SUB, fonte("texto", 12, "italic"), pady=(0, e(6)))
         if est["aviso"] and time.time() < est["aviso_ate"]:
-            lbl(est["aviso"], COR_OURO, fonte("texto", 12), pady=(0, 6))
+            lbl(est["aviso"], COR_OURO, fonte("texto", 12), pady=(0, e(6)))
 
         tk.Frame(caixa, bg=COR_FUNDO, width=W, height=0).pack(anchor="w")
         zona = est["zona"]
@@ -1274,18 +1280,18 @@ def rodar():
                 algum = True
                 perm = [i for i in pend if i["tipo"] in permanentes]
                 drops = len(pend) - len(perm)
-                f = quadro(pady=(8, 0))
+                f = quadro(pady=(e(8), 0))
                 lbl(zz["zona"], COR_TITULO, fonte("forte", 14), f, lado="left")
                 if drops:
                     lbl(f"+{drops} drop{'s' if drops > 1 else ''}", COR_SUB, fonte("texto", 12), f,
-                        lado="right", pady=(2, 0))
+                        lado="right", pady=(e(2), 0))
                 obs.append(zz["zona"] + (f" (+{drops} drops)" if drops else ""))
                 for i in perm:
                     _ic, cor = TIPOS.get(i["tipo"], ("•", COR_TITULO))
                     lbl(f"•  {i['texto']}", cor, fonte("texto", 13))
                     obs.append(f"  • {i['texto']}")
             if not algum:
-                lbl("Tudo feito neste ato!", COR_OURO, fonte("forte", 15), pady=(10, 0))
+                lbl("Tudo feito neste ato!", COR_OURO, fonte("forte", 15), pady=(e(10), 0))
         elif not zona:
             lbl("Aguardando você entrar numa zona…", COR_TEXTO, fonte("texto", 15), pady=(e(6), 0))
         else:
@@ -1318,7 +1324,7 @@ def rodar():
                 obs.append(t)
 
         if est["mover"]:
-            tk.Frame(caixa, bg=COR_BORDA, height=1).pack(fill="x", pady=(12, 6))
+            tk.Frame(caixa, bg=COR_BORDA, height=1).pack(fill="x", pady=(e(12), e(6)))
             a = cfg["atalhos"]
             lbl("Modo mover — arraste para posicionar · botão direito: menu", COR_OURO,
                 fonte("texto", 11))
@@ -1356,14 +1362,6 @@ def rodar():
     def apagar_nota(texto):
         if messagebox.askyesno("Apagar nota", f"Apagar a nota?\n\n{texto}"):
             dados.remover_nota(est["zona"], texto)
-            desenhar()
-
-    def marcar_proximo():
-        if est["zona"]:
-            for it in dados.itens(est["zona"]):
-                if not dados.feito(it["chave"]) and it["tipo"] != "dica":
-                    dados.alternar(it["chave"])
-                    break
             desenhar()
 
     def zerar():
@@ -1427,8 +1425,6 @@ def rodar():
         elif nome == "resumo_ato":
             est["resumo"] = not est["resumo"]
             desenhar()
-        elif nome == "marcar_proximo":
-            marcar_proximo()
         elif nome == "atualizar_dados":
             em_thread(lambda: atualizar_dados(fila, silencioso=False))
         elif nome == "atualizar_programa":
@@ -1459,7 +1455,7 @@ def rodar():
     if keyboard is not None:
         for nome, tecla in cfg["atalhos"].items():
             try:
-                keyboard.add_hotkey(tecla, lambda n=nome: fila.put(("atalho", n)))
+                keyboard.add_hotkey(tecla, lambda n=nome: fila.put(("tecla", n)))
             except Exception:
                 pass
 
@@ -1520,6 +1516,10 @@ def rodar():
                     return
                 elif tipo == "atalho":
                     acao(*ev[1:])
+                elif tipo == "tecla":
+                    # F2–F5 só agem com o jogo em foco: no navegador o F5 continua sendo "recarregar"
+                    if est["mover"] or foco_no_jogo_ou_aqui():
+                        acao(ev[1])
         except queue.Empty:
             pass
         if mudou:
