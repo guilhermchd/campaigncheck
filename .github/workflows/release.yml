@@ -1,0 +1,43 @@
+name: Gerar executável
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Gravar a versão no programa
+        shell: pwsh
+        run: |
+          $c = Get-Content overlay.py -Raw -Encoding UTF8
+          $c = $c.Replace('VERSAO = "dev"', 'VERSAO = "${{ github.ref_name }}"')
+          [IO.File]::WriteAllText("$PWD\overlay.py", $c, (New-Object Text.UTF8Encoding $false))
+
+      - name: Gerar .exe
+        run: >
+          pyinstaller --onefile --noconsole --name OverlayCampanhaPoE2
+          --icon icone.ico
+          --add-data "objetivos.json;."
+          --add-data "icone.ico;."
+          --hidden-import pystray._win32
+          overlay.py
+
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/OverlayCampanhaPoE2.exe
+          generate_release_notes: true

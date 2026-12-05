@@ -1,0 +1,1016 @@
+{
+ "versao_dados": "Patch 0.5 (Atos 1-4 + Interlúdios). (?) = dado de guia antigo, conferir no jogo. No 1.0 entram os Atos 5 e 6.",
+ "legenda_tipos": {
+  "pontos": "Pontos de passiva (Weapon Set)",
+  "buff": "Bônus permanente",
+  "res": "Resistência permanente",
+  "gema": "Uncut Skill/Spirit Gem garantida",
+  "suporte": "Uncut Support Gem garantida",
+  "item": "Item/drop garantido",
+  "desbloqueio": "Desbloqueio de função",
+  "escolha": "Bônus permanente de escolha",
+  "dica": "Dica"
+ },
+ "zonas": [
+  {
+   "ato": "Ato 1",
+   "zona": "Clearfell",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "res",
+     "texto": "+10% Resistência a Frio",
+     "como": "Matar Beira of the Rotten Pack"
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 1)",
+     "como": "Lootear o Mysterious Campsite"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "Mud Burrow",
+   "aliases": [
+    "The Mud Burrow"
+   ],
+   "itens": [
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 2)",
+     "como": "Drop do boss The Devourer"
+    },
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (nv 1) + 100 gold",
+     "como": "Recompensa ao reportar no acampamento"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "The Grelwood",
+   "aliases": [
+    "Grelwood"
+   ],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Frascos Médios de Vida e Mana",
+     "como": "Lootear a Aregane's Hut"
+    },
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (nv 1)",
+     "como": "Matar o rare que aparece na Aregane's Hut"
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 2)",
+     "como": "Matar The Brambleghast",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "The Red Vale",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Arma marcial T2",
+     "como": "Racks de armas refinadas (quarterstaff, hammer ou crossbow)"
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 3)",
+     "como": "Matar The Rust King",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "The Grim Tangle",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (nv 1)",
+     "como": "Matar The Rotten Druid (opcional)"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "Cemetery of the Eternals",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Anel: Iron Ring ou Lazuli Ring (50/50)",
+     "como": "Lootear o túmulo do cemitério"
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 3)",
+     "como": "Matar Lachlann of Endless Lament",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "Tomb of the Consort",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (nv 1) + item raro",
+     "como": "Lootear o Haunted Treasure e matar o rare que aparece"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "The Hunting Grounds",
+   "aliases": [
+    "Hunting Grounds"
+   ],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Matar The Crowbell (dropa o livro)"
+    },
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (nv 1)",
+     "como": "Dryadic Ritual: matar as Dryads"
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 4)",
+     "como": "Complete Ritual Altar",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "Freythorn",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "buff",
+     "texto": "+30 Spirit + Uncut Spirit Gem (nv 4)",
+     "como": "Matar The King in the Mists (Gembloom Skull) — fazer os 3 rituais antes"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "Ogham Farmlands",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Achar o Alaúde da Una (Una's Lute Box) e entregar à Una"
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 4)",
+     "como": "Matar o monstro que te embosca (Crop Circle)"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "Ogham Village",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "desbloqueio",
+     "texto": "Bancada de Salvage",
+     "como": "Achar as Smithing Tools e entregar ao Renly"
+    },
+    {
+     "tipo": "item",
+     "texto": "Artificer's Orb + Blank Lesser Rune",
+     "como": "Baú do ferreiro ao lado das Smithing Tools (Renly troca a runa por uma à escolha)"
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 5)",
+     "como": "Matar The Executioner, salvar a Leitis e falar com ela no acampamento"
+    },
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (nv 1)",
+     "como": "Drop do The Executioner",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "The Manor Ramparts",
+   "aliases": [
+    "Manor Ramparts",
+    "The Gallows"
+   ],
+   "itens": [
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (nv 1)",
+     "como": "The Gallows: clicar na corda do enforcado"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 1",
+   "zona": "Ogham Manor",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "buff",
+     "texto": "+20 Vida máxima",
+     "como": "Matar Candlemass, the Living Rite"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "Vastiri Outskirts",
+   "aliases": [
+    "The Vastiri Outskirts"
+   ],
+   "itens": [
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (T2)",
+     "como": "Lootear o Raided Camp"
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 5)",
+     "como": "Recompensa do Zarka (matar o Rathbreaker)"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "The Ardura Caravan",
+   "aliases": [
+    "Ardura Caravan"
+   ],
+   "itens": [
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 7)",
+     "como": "Zarka — depois dos Halani Gates"
+    },
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (T2)",
+     "como": "Zarka — depois do The Bone Pits"
+    },
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (T2)",
+     "como": "Zarka — depois do Buried Shrines"
+    },
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (T2)",
+     "como": "Zarka — depois do The Titan Grotto"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "Mawdun Quarry",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Artificer's Orb",
+     "como": "Faridun War Chest — seguir a muralha externa (difícil de achar, não volte)"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "Mawdun Mine",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 6)",
+     "como": "Matar Rudja, the Dread Engineer"
+    },
+    {
+     "tipo": "item",
+     "texto": "Lesser Essence of Insulation",
+     "como": "Essência na zona"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "Traitor's Passage",
+   "aliases": [
+    "The Traitor's Passage"
+   ],
+   "itens": [
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 6)",
+     "como": "Lootear o Bellchest (baú raro)"
+    },
+    {
+     "tipo": "item",
+     "texto": "Djinn Barya (nv 22)",
+     "como": "Matar Balbala, the Traitor — abre o Trial of the Sekhemas"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "Mastodon Badlands",
+   "aliases": [
+    "The Mastodon Badlands"
+   ],
+   "itens": [
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (T2)",
+     "como": "Effigy (Fossilised Memorial)"
+    },
+    {
+     "tipo": "item",
+     "texto": "Gnawed Jawbone",
+     "como": "Abyss da zona"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "Keth",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Matar Kabala, Constrictor Queen"
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 6 ou 7)",
+     "como": "Drop da Kabala (nv 7 se fizer depois da Lost City)"
+    },
+    {
+     "tipo": "item",
+     "texto": "Amuleto Mágico",
+     "como": "Underground Chest / Abandoned Prayer"
+    },
+    {
+     "tipo": "item",
+     "texto": "Kabala Clan Relic",
+     "como": "Drop de hienas — guardar p/ o Valley of the Titans"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "The Lost City",
+   "aliases": [
+    "Lost City"
+   ],
+   "itens": [
+    {
+     "tipo": "gema",
+     "texto": "Uncut Spirit Gem (nv 6 ou 7)",
+     "como": "Rare Sarcophagus / Golden Tomb (nv 7 se fizer depois de Keth)"
+    },
+    {
+     "tipo": "item",
+     "texto": "Joia Mágica",
+     "como": "Matar o Rare Beetle (Ninth Treasure of Keth)"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "The Bone Pits",
+   "aliases": [
+    "Bone Pits"
+   ],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Sun Clan Relic",
+     "como": "Drop de cobras — guardar p/ o Valley of the Titans"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "The Buried Shrines",
+   "aliases": [
+    "Buried Shrines"
+   ],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Anel elemental (Ruby/Sapphire/Topaz) + Runa",
+     "como": "Elemental Offering"
+    },
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (T2)",
+     "como": "Suspicious Sarcophagus"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "Valley of the Titans",
+   "aliases": [
+    "The Valley of the Titans"
+   ],
+   "itens": [
+    {
+     "tipo": "buff",
+     "texto": "+1 Slot de Charm",
+     "como": "Entregar as 2 relíquias (Kabala + Sun Clan) no altar"
+    },
+    {
+     "tipo": "item",
+     "texto": "Lesser Essence of Enhancement",
+     "como": "Essência na zona"
+    },
+    {
+     "tipo": "dica",
+     "texto": "Abyss garantido nesta zona",
+     "como": ""
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "The Titan Grotto",
+   "aliases": [
+    "Titan Grotto"
+   ],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Lesser Iron Rune",
+     "como": "Na espada gigante da zona"
+    },
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (T2) + 500 gold",
+     "como": "Matar Zalmarath, the Colossus",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "Deshar",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Achar o corpo com a Final Letter e entregar ao Shambrin"
+    },
+    {
+     "tipo": "item",
+     "texto": "Artificer's Orb",
+     "como": "Corpo do The Unremembered"
+    },
+    {
+     "tipo": "item",
+     "texto": "Djinn Barya (nv 28)",
+     "como": "Matar os Watchful Twins (Barya reserva)"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "The Path of Mourning",
+   "aliases": [
+    "Path of Mourning"
+   ],
+   "itens": [
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (T2)",
+     "como": "Rare Urn (Hushed Urn)"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 2",
+   "zona": "The Spires of Deshar",
+   "aliases": [
+    "Spires of Deshar"
+   ],
+   "itens": [
+    {
+     "tipo": "res",
+     "texto": "+10% Resistência a Raio",
+     "como": "Santuário das Sisters of Garukhan (fácil de perder!)"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "Sandswept Marsh",
+   "aliases": [
+    "The Sandswept Marsh"
+   ],
+   "itens": [
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 9)",
+     "como": "Matar Rootridge (Foul Ritual)"
+    },
+    {
+     "tipo": "item",
+     "texto": "Lesser Jeweller's Orb",
+     "como": "Baú da Orok Campfire (sempre dropa)"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "Jungle Ruins",
+   "aliases": [
+    "The Jungle Ruins"
+   ],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Matar Mighty Silverfist"
+    },
+    {
+     "tipo": "item",
+     "texto": "Cinto raro (Rawhide ou Linen Belt)",
+     "como": "Jungle Grave, depois de invocar a Servi",
+     "conferir": true
+    },
+    {
+     "tipo": "dica",
+     "texto": "Acampamento de vendedor escondido",
+     "como": ""
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "The Venom Crypts",
+   "aliases": [
+    "Venom Crypts"
+   ],
+   "itens": [
+    {
+     "tipo": "escolha",
+     "texto": "+25% Stun Threshold OU +30% Ailment Threshold OU +25% Regen. de Mana",
+     "como": "Pegar o Venom Vial no corpo e entregar à Servi"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "Infested Barrens",
+   "aliases": [
+    "The Infested Barrens"
+   ],
+   "itens": [
+    {
+     "tipo": "dica",
+     "texto": "Acampamento de vendedor escondido",
+     "como": ""
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "The Azak Bog",
+   "aliases": [
+    "Azak Bog"
+   ],
+   "itens": [
+    {
+     "tipo": "buff",
+     "texto": "+30 Spirit + Uncut Spirit Gem",
+     "como": "Matar Ignagduk, the Bog Witch"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "Chimeral Wetlands",
+   "aliases": [
+    "The Chimeral Wetlands"
+   ],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Chimeral Inscribed Ultimatum",
+     "como": "Matar Xyclucian, the Chimera — abre o Trial of Chaos",
+     "conferir": true
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem",
+     "como": "Drop do Xyclucian",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "Jiquani's Machinarium",
+   "aliases": [
+    "Jinquani's Machinarium"
+   ],
+   "itens": [
+    {
+     "tipo": "res",
+     "texto": "+10% Resistência a Fogo",
+     "como": "Matar Blackjaw, the Remnant (precisa de Lesser Soul Core p/ abrir)"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "Jiquani's Sanctum",
+   "aliases": [
+    "Jinquani's Sanctum"
+   ],
+   "itens": [
+    {
+     "tipo": "gema",
+     "texto": "Uncut Spirit Gem",
+     "como": "Grand Soul Core Nexus",
+     "conferir": true
+    },
+    {
+     "tipo": "dica",
+     "texto": "Altar de corrupção no Paquate's Mechanism",
+     "como": ""
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "The Molten Vault",
+   "aliases": [
+    "Molten Vault"
+   ],
+   "itens": [
+    {
+     "tipo": "desbloqueio",
+     "texto": "Bancada de Reforge",
+     "como": "Matar Mektul e falar com o Oswald no acampamento"
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem",
+     "como": "Drop do Mektul, the Forgemaster",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "Temple of Kopec",
+   "aliases": [
+    "The Temple of Kopec"
+   ],
+   "itens": [
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem",
+     "como": "Matar Ketzuli, High Priest of the Sun",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "Utzaal",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem",
+     "como": "Matar Viper Napuatzi",
+     "conferir": true
+    },
+    {
+     "tipo": "item",
+     "texto": "Sacrificial Heart",
+     "como": "Drop de Vaal Goliath — levar ao altar em Aggorat"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 3",
+   "zona": "Aggorat",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Oferecer o Sacrificial Heart no altar"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Kingsmarch",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set (pós-Interlúdios)",
+     "como": "Voltar ao Hooded One depois dos 3 Interlúdios"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Isle of Kin",
+   "aliases": [
+    "The Isle of Kin"
+   ],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Lesser Jeweller's Orb",
+     "como": "Interagível na muralha externa"
+    },
+    {
+     "tipo": "item",
+     "texto": "Greater Rune",
+     "como": "Matar o Blind Beast"
+    },
+    {
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 11/12) + Uncut Support Gem (nv 4)",
+     "como": "Beast Pen",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Volcanic Warrens",
+   "aliases": [
+    "The Volcanic Warrens"
+   ],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Anel de Topázio ou Rubi",
+     "como": "Matar o Golem de Fogo ou de Raio"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Whakapanu Island",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "suporte",
+     "texto": "Uncut Support Gem (nv 4)",
+     "como": "Crab Cave",
+     "conferir": true
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Singing Caverns",
+   "aliases": [
+    "The Singing Caverns"
+   ],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Amuleto raro com All-Resistance",
+     "como": "Pérola da Beckoning Clam — entregar ao Rog em Kingsmarch"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Abandoned Prison",
+   "aliases": [
+    "The Abandoned Prison"
+   ],
+   "itens": [
+    {
+     "tipo": "escolha",
+     "texto": "+30% Mana OU +30% Vida recuperada de frascos (trocável)",
+     "como": "Achar a Goddess of Justice"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Arastas",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "3 Regal Orbs OU 3 Exalted Orbs",
+     "como": "Morning Bell = Regals · Evening Bell = Exalts"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Eye of Hinekora",
+   "aliases": [
+    "The Eye of Hinekora",
+    "The Silent Hall"
+   ],
+   "itens": [
+    {
+     "tipo": "buff",
+     "texto": "+5% Mana máxima",
+     "como": "Interagir no Silent Hall (sem combate)"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Halls of the Dead",
+   "aliases": [
+    "The Halls of the Dead"
+   ],
+   "itens": [
+    {
+     "tipo": "escolha",
+     "texto": "Trial 1: +5 Destreza OU +5% Res. Raio",
+     "como": "Completar os 3 trials"
+    },
+    {
+     "tipo": "escolha",
+     "texto": "Trial 2: +5 Inteligência OU +5% Res. Frio",
+     "como": ""
+    },
+    {
+     "tipo": "escolha",
+     "texto": "Trial 3: +5 Força OU +5% Res. Fogo",
+     "como": ""
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Trail of the Ancestors",
+   "aliases": [
+    "The Trail of the Ancestors"
+   ],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Matar Yama the White"
+    }
+   ]
+  },
+  {
+   "ato": "Ato 4",
+   "zona": "Journey's End",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Matar Omniphobia, Fear Manifest (fazer Dark Mists antes)"
+    }
+   ]
+  },
+  {
+   "ato": "Interlúdio 1",
+   "zona": "Khari Crossing",
+   "aliases": [
+    "The Khari Crossing"
+   ],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Matar Akthi e Anundr e falar com Risu"
+    }
+   ]
+  },
+  {
+   "ato": "Interlúdio 1",
+   "zona": "Skullmaw Stairway",
+   "aliases": [
+    "The Skullmaw Stairway"
+   ],
+   "itens": [
+    {
+     "tipo": "buff",
+     "texto": "+5% Vida máxima",
+     "como": "Molten One's Gift no Molten Shrine"
+    }
+   ]
+  },
+  {
+   "ato": "Interlúdio 1",
+   "zona": "Qimah",
+   "aliases": [
+    "Qimah Seven Pillars",
+    "Seven Pillars"
+   ],
+   "itens": [
+    {
+     "tipo": "escolha",
+     "texto": "Bênção de 1 dos 7 pilares (trocável)",
+     "como": "+5 Atributos / +5% Res. Elem. / +12% Cooldown / +3% Vel. Mov. / +20% Presence AoE / +15% Defesas / +5% EXP"
+    }
+   ]
+  },
+  {
+   "ato": "Interlúdio 2",
+   "zona": "Kriar Village",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "buff",
+     "texto": "+40 Spirit",
+     "como": "Matar Lythara, the Wayward Spear"
+    }
+   ]
+  },
+  {
+   "ato": "Interlúdio 2",
+   "zona": "Howling Caves",
+   "aliases": [
+    "The Howling Caves"
+   ],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Matar The Abominable Yeti"
+    }
+   ]
+  },
+  {
+   "ato": "Interlúdio 2",
+   "zona": "Kriar Peaks",
+   "aliases": [
+    "The Kriar Peaks"
+   ],
+   "itens": [
+    {
+     "tipo": "item",
+     "texto": "Item único grátis",
+     "como": "Falar com Elder Madox"
+    }
+   ]
+  },
+  {
+   "ato": "Interlúdio 3",
+   "zona": "Wolvenhold",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "pontos",
+     "texto": "+2 pontos de Weapon Set",
+     "como": "Matar Oswin, the Dread Warden"
+    }
+   ]
+  },
+  {
+   "ato": "Interlúdio 3",
+   "zona": "Holten",
+   "aliases": [],
+   "itens": [
+    {
+     "tipo": "dica",
+     "texto": "Vendedor troca Greater Runes por gold",
+     "como": "Interagir com o Soul of the Ferryman"
+    }
+   ]
+  }
+ ]
+}

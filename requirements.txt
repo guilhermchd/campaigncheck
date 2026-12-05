@@ -1,0 +1,4 @@
+pyinstaller
+keyboard
+pystray
+pillow
