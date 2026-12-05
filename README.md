@@ -71,6 +71,10 @@ juntos, a classe desce de linha.
 Para ver o visual sem jogar: faça push na branch `preview`; o GitHub abre o overlay com
 `tools/log_preview.txt` num Windows e salva prints em `preview-shots/`.
 
+## Logo
+Na pasta `logo/`: `wanderlust.svg` (vetor de cor única: use `fill`/`currentColor` para
+recolorir) e PNGs com fundo transparente em dourado, brasa, branco e preto.
+
 ## Arquivos do usuário
 Ficam em `%APPDATA%\OverlayCampanhaPoE2` (menu da bandeja → *Abrir pasta de dados*):
 `config.json`, `progresso.json`, `notas.json`, `zonas_novas.json` e `obs_objetivos.txt`.
