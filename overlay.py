@@ -61,7 +61,7 @@ DEFAULT_CONFIG = {
     "client_txt": "",
     "titulo_janela_jogo": "Path of Exile 2",
     "sempre_visivel": False,
-    "opacidade": 0.88,
+    "opacidade": 0.94,
     "fonte": "Segoe UI",
     "tamanho_fonte": 11,
     "largura": 380,
@@ -781,6 +781,8 @@ def rodar():
     cfg, _ = carregar_json("config.json", {})
     cfg = {**DEFAULT_CONFIG, **cfg,
            "atalhos": {**DEFAULT_CONFIG["atalhos"], **cfg.get("atalhos", {})}}
+    if cfg.get("opacidade") == 0.88:          # padrão antigo: o fundo atrapalhava a leitura
+        cfg["opacidade"] = DEFAULT_CONFIG["opacidade"]
 
     carregar_fontes()
     root = tk.Tk()
@@ -1042,17 +1044,25 @@ def rodar():
             linha_personagem()
             obs.append(f"Pendências — {romano(ato) if ato else '?'}")
             algum = False
+            permanentes = ("pontos", "buff", "res", "escolha", "desbloqueio")
             for zz in dados.zonas_do_ato(ato) if ato else []:
                 pend = [i for i in dados.itens(zz["zona"])
                         if not dados.feito(i["chave"]) and i["tipo"] not in ("dica",)]
-                if pend:
-                    algum = True
-                    lbl(zz["zona"], COR_TITULO, fonte("forte", 14), pady=(10, 2))
-                    obs.append(zz["zona"])
-                    for i in pend:
-                        _ic, cor = TIPOS.get(i["tipo"], ("•", COR_TITULO))
-                        lbl(f"•  {i['texto']}", cor, fonte("texto", 13))
-                        obs.append(f"  • {i['texto']}")
+                if not pend:
+                    continue
+                algum = True
+                perm = [i for i in pend if i["tipo"] in permanentes]
+                drops = len(pend) - len(perm)
+                f = quadro(pady=(8, 0))
+                lbl(zz["zona"], COR_TITULO, fonte("forte", 14), f, lado="left")
+                if drops:
+                    lbl(f"+{drops} drop{'s' if drops > 1 else ''}", COR_SUB, fonte("texto", 12), f,
+                        lado="right", pady=(2, 0))
+                obs.append(zz["zona"] + (f" (+{drops} drops)" if drops else ""))
+                for i in perm:
+                    _ic, cor = TIPOS.get(i["tipo"], ("•", COR_TITULO))
+                    lbl(f"•  {i['texto']}", cor, fonte("texto", 13))
+                    obs.append(f"  • {i['texto']}")
             if not algum:
                 lbl("Tudo feito neste ato!", COR_OURO, fonte("forte", 15), pady=(10, 0))
         elif not zona:
