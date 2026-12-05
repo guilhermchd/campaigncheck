@@ -342,7 +342,8 @@ class LogParser:
             return evs + ([] if self.RE_IGNORAR.match(nome) else [("zona", nome)])
         m = self.RE_NIVEL.search(linha)
         if m:
-            return evs + [("personagem", m.group(1)), ("nivel", m.group(1), int(m.group(3)))]
+            return evs + [("personagem", m.group(1)),
+                          ("nivel", m.group(1), int(m.group(3)), m.group(2))]
         m = self.RE_RECEBEU.search(linha)
         if m:
             return evs + [("personagem", m.group(1)),
@@ -411,8 +412,8 @@ class Dados:
         self.auto = {}                    # personagem -> set(chaves)  (não é salvo)
         self.ao_vivo = False              # False enquanto relê o histórico do log
         self.ctx = {"zona": None, "ato": None, "visitas": {}, "n": 0,
-                    "seg_char": None, "palpite": None, "pendentes": []}
-        self.nivel_area_char = {}         # personagem -> nível da última área em que foi visto
+                    "seg_char": None, "pendentes": []}
+        self.classe = {}                  # personagem -> classe ou ascensão (do "is now level")
         self.vistos = set()               # todos os personagens que apareceram no log
         self.recarregar()
 
@@ -550,19 +551,10 @@ class Dados:
         """Processa um evento do log. Retorna (tipo, info) quando algo visível acontece."""
         c = self.ctx
         tipo = ev[0]
-        if tipo == "area":
-            c["nivel_area_atual"] = ev[2]
         if tipo == "sessao":
-            c["seg_char"], c["palpite"], c["pendentes"] = None, None, []
-        elif tipo == "area":
-            if c["seg_char"]:
-                self.nivel_area_char[c["seg_char"]] = ev[2]
-            elif not c["palpite"] and self.nivel_area_char:
-                # nome ainda não apareceu nesta sessão: chuta pelo nível da área
-                c["palpite"] = min(self.nivel_area_char,
-                                   key=lambda n: abs(self.nivel_area_char[n] - ev[2]))
-                if self.definir_atual(c["palpite"]):
-                    return ("troca", c["palpite"])
+            c["seg_char"], c["pendentes"] = None, []
+        elif tipo == "nivel":
+            self.classe[ev[1]] = ev[3]
         elif tipo == "zona":
             c["zona"] = ev[1]
             z = self.zona(ev[1])
@@ -572,10 +564,8 @@ class Dados:
                 c["visitas"][norm(z["zona"])] = c["n"]
         elif tipo == "personagem":
             nome = ev[1]
-            c["seg_char"], c["palpite"] = nome, None
+            c["seg_char"] = nome
             self.vistos.add(nome)
-            if c.get("nivel_area_atual") is not None:
-                self.nivel_area_char[nome] = c["nivel_area_atual"]
             for texto, ts, zona, ato in c["pendentes"]:   # recompensas antes do nome aparecer
                 self._aplicar(nome, texto, ts, zona, ato)
             c["pendentes"] = []
@@ -583,7 +573,8 @@ class Dados:
                 return ("troca", nome)
         elif tipo == "recompensa":
             texto, ts = ev[1], ev[2]
-            alvo = c["seg_char"] or c["palpite"]
+            # nome ainda não apareceu nesta sessão: vale o último personagem conhecido
+            alvo = c["seg_char"] or self.atual
             if alvo:
                 r = self._aplicar(alvo, texto, ts, c["zona"], c["ato"])
                 if r:
@@ -854,8 +845,8 @@ def rodar():
         zona = est["zona"]
         z = dados.zona(zona) if zona else None
         quem = dados.atual or "personagem não identificado"
-        if dados.atual and not dados.ctx["seg_char"] and dados.ctx["palpite"]:
-            quem += " (palpite — troque na ★ se errado)"
+        if dados.atual in dados.classe:
+            quem += f" ({dados.classe[dados.atual]})"
         info = [f"👤 {quem}"]
         if est["nivel_char"]:
             info.append(f"nv {est['nivel_char']}")

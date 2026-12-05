@@ -34,8 +34,9 @@ Só as caixinhas recebem clique (sem tirar o foco do jogo); o resto do overlay d
 ## Personagens
 - Ao abrir, o programa relê o `Client.txt` inteiro e reconstrói o progresso automático de **cada personagem**.
 - O jogo só escreve o nome do personagem quando ele sobe de nível, recebe um bônus ou morre.
-  Até isso acontecer na sessão, o overlay usa um **palpite** (o personagem visto por último em área de nível parecido).
-  Para corrigir: ★ → **Personagem** → escolha o nome.
+  Até isso acontecer na sessão, o overlay continua no último personagem identificado.
+  Para trocar na hora: ★ → **Personagem** → escolha o nome.
+- Ao lado do nome aparece a classe, ou a ascensão quando o personagem já tiver uma.
 - ★ → **Resetar progresso do personagem atual** zera as marcas dele.
 
 ## Atualizações
