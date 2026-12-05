@@ -58,6 +58,15 @@ Só as caixinhas recebem clique (sem tirar o foco do jogo); o resto do overlay d
 - **Programa**: ao mudar o número no `VERSAO.txt` (ex.: `v1.0.1`), o GitHub Actions gera o `.exe` e publica uma Release.
   O overlay baixa a versão nova sozinho na próxima vez que abrir.
 
+## Visual (tema Brasa)
+Fontes **Marcellus SC** e **Spectral** (Google Fonts, licença OFL em `fonts/OFL-licenca.txt`),
+embutidas no `.exe` e carregadas só para o programa, sem instalar no Windows.
+O nick aparece inteiro (até 23 letras, o limite do jogo); se nick e classe não couberem
+juntos, a classe desce de linha.
+
+Para ver o visual sem jogar: faça push na branch `preview`; o GitHub abre o overlay com
+`tools/log_preview.txt` num Windows e salva prints em `preview-shots/`.
+
 ## Arquivos do usuário
 Ficam em `%APPDATA%\OverlayCampanhaPoE2` (menu da bandeja → *Abrir pasta de dados*):
 `config.json`, `progresso.json`, `notas.json`, `zonas_novas.json` e `obs_objetivos.txt`.
