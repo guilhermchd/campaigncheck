@@ -1,0 +1,22 @@
+name: Teste reabrir
+on:
+  push:
+    branches: [preview]
+    paths: ["tools/teste_reabrir.py", ".github/workflows/teste-reabrir.yml"]
+jobs:
+  t:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pyinstaller
+      - run: pyinstaller --onefile --noconsole tools/teste_reabrir.py
+      - shell: pwsh
+        run: |
+          $env:SAIDA_TESTE = "$PWD\saida"; New-Item -ItemType Directory saida | Out-Null
+          foreach ($m in "herdado","limpo") { Start-Process dist\teste_reabrir.exe -ArgumentList $m; Start-Sleep 25 }
+          Get-ChildItem saida
+          pyinstaller --version
+          if (Test-Path saida\herdado.txt) { "HERDADO: funcionou" } else { "HERDADO: falhou (bug reproduzido)" }
+          if (Test-Path saida\limpo.txt) { "LIMPO: funcionou" } else { "LIMPO: falhou"; exit 1 }
