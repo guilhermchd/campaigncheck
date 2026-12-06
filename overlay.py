@@ -339,6 +339,18 @@ def atualizar_dados(fila, silencioso=True):
             fila.put(("aviso", f"Não consegui atualizar os dados: {e}"))
 
 
+def reabrir(exe=None):
+    """Abre uma cópia nova do programa (depois de atualizar ou mudar o tamanho).
+    No .exe do PyInstaller, a cópia nova NÃO pode herdar as variáveis da atual: senão ela tenta
+    usar a pasta temporária _MEIxxxx desta, que é apagada quando esta fecha ("init.tcl")."""
+    alvo = [exe] if exe else [sys.executable, os.path.abspath(__file__)]
+    env = {k: v for k, v in os.environ.items()
+           if not (k.startswith("_PYI_") or k.startswith("_MEI") or k == "TCL_LIBRARY" or k == "TK_LIBRARY")}
+    env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    subprocess.Popen(alvo + ["--apos-atualizacao"], close_fds=True, env=env,
+                     creationflags=(0x00000008 | 0x00000200) if IS_WIN else 0)
+
+
 def atualizar_programa(fila, silencioso=True):
     """Baixa a versão mais nova e reinicia. Só funciona no .exe.
     Usa o VERSAO.txt do repositório e o link direto da release (sem a API do GitHub,
@@ -1529,9 +1541,7 @@ def rodar():
         elif nome == "tamanho":
             cfg["escala"] = args[0]
             salvar_config(cfg)
-            alvo = [EXE_ATUAL[0]] if CONGELADO else [sys.executable, os.path.abspath(__file__)]
-            subprocess.Popen(alvo + ["--apos-atualizacao"], close_fds=True,
-                             creationflags=(0x00000008 | 0x00000200) if IS_WIN else 0)
+            reabrir(EXE_ATUAL[0] if CONGELADO else None)
             sair()
         elif nome == "autostart":
             iniciar_com_windows(not iniciar_com_windows())
@@ -1598,8 +1608,7 @@ def rodar():
                     dados.recarregar()
                     mudou = True
                 elif tipo == "reiniciar":
-                    subprocess.Popen([ev[1], "--apos-atualizacao"], close_fds=True,
-                                     creationflags=0x00000008 | 0x00000200)
+                    reabrir(ev[1])
                     sair()
                     return
                 elif tipo == "atalho":
