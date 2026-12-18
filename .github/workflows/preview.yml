@@ -62,6 +62,7 @@ jobs:
           Get-ChildItem -Recurse preview-shots
 
       - name: Baixar dados oficiais do trade (ícones)
+        continue-on-error: true
         shell: pwsh
         run: |
           $h = @{ "User-Agent" = "WanderlustHelper/1.0 (github.com/guilhermchd/campaigncheck)" }
