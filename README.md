@@ -6,6 +6,8 @@
 tudo o que ela dá de garantido (pontos de Weapon Set, bônus permanentes, gemas, itens) e qual é a
 próxima recompensa da rota. O que você conquista é marcado sozinho.
 
+Cobre a campanha inteira da versão 1.0: Atos 1 a 6.
+
 *Ferramenta gratuita feita por fãs, sem relação com a Grinding Gear Games.*
 
 <p align="center"><img src="docs/exemplo.png"></p>
@@ -49,7 +51,7 @@ bandeja (botão direito): tamanho, personagem, resetar progresso, iniciar com o 
   **sozinhos**, porque o jogo registra cada um.
 - **Drops** (gemas, orbs, anéis) o jogo não registra: clique na bolinha ao lado do item.
   Só as bolinhas recebem clique; o resto do overlay deixa o clique passar para o jogo.
-- O progresso é separado por personagem.
+- O progresso é separado por personagem. Jogando em grupo, as recompensas dos outros jogadores não contam para o seu personagem.
 - Itens marcados com **(Opcional)** vêm de conteúdo que não é obrigatório para avançar.
 - Nas cidades aparece **Ir para…**, com a próxima zona da rota recomendada.
 
