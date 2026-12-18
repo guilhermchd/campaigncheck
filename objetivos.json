@@ -1,5 +1,5 @@
 {
- "versao_dados": "Patch 0.5 (Atos 1-4 + Interlúdios). (?) = conferir no jogo. No 1.0 entram os Atos 5 e 6.",
+ "versao_dados": "Patch 1.0 (Atos 1-6, sem Interlúdios). Códigos de área conferidos no log do jogo.",
  "legenda_tipos": {
   "pontos": "Pontos de passiva (Weapon Set)",
   "buff": "Bônus permanente",
@@ -242,7 +242,7 @@
     {
      "id": "2-pontos-de-weapon-set",
      "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
+     "texto": "+2 passivas e +2 de Weapon Set",
      "como": "Matar The Crowbell (dropa o livro)",
      "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     },
@@ -278,7 +278,7 @@
      "tipo": "buff",
      "texto": "+30 Spirit + Uncut Spirit Gem (nv 4)",
      "como": "Matar The King in the Mists (Gembloom Skull) — fazer os 3 rituais antes",
-     "detectar": "Spirit|Esp[ií]rito"
+     "detectar": "\\+?30\\D+(Spirit|Esp[ií]rito)"
     }
    ]
   },
@@ -295,7 +295,7 @@
     {
      "id": "2-pontos-de-weapon-set",
      "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
+     "texto": "+2 passivas e +2 de Weapon Set",
      "como": "Achar o Alaúde da Una (Una's Lute Box) e entregar à Una",
      "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     },
@@ -383,7 +383,7 @@
      "tipo": "buff",
      "texto": "+20 Vida máxima",
      "como": "Matar Candlemass, the Living Rite",
-     "detectar": "Maximum Life|Vida M[aá]xima"
+     "detectar": "\\+?20 (to )?maximum \\[?Life|\\+?20 .*Vida m[aá]xima"
     }
    ]
   },
@@ -457,7 +457,10 @@
      ]
     }
    ],
-   "cidade": true
+   "cidade": true,
+   "ids": [
+    "G2_town"
+   ]
   },
   {
    "id": "mawdun-quarry",
@@ -473,6 +476,9 @@
      "como": "Faridun War Chest — seguir a muralha externa (difícil de achar, não volte)",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G2_10_1"
    ]
   },
   {
@@ -495,6 +501,9 @@
      "como": "Essência na zona",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G2_10_2"
    ]
   },
   {
@@ -520,6 +529,9 @@
      "como": "Matar Balbala, the Traitor — abre o Trial of the Sekhemas",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G2_2"
    ]
   },
   {
@@ -530,7 +542,10 @@
     "Halani Gates"
    ],
    "objetivo": "Ajudar a {Sekhema Asala} a abrir os portões",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G2_3"
+   ]
   },
   {
    "id": "mastodon-badlands",
@@ -555,6 +570,9 @@
      "como": "Abyss da zona",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G2_5_1"
    ]
   },
   {
@@ -572,6 +590,9 @@
      "texto": "Sun Clan Relic",
      "como": "Drop de cobras — guardar p/ o Valley of the Titans"
     }
+   ],
+   "ids": [
+    "G2_5_2"
    ]
   },
   {
@@ -587,7 +608,7 @@
     {
      "id": "2-pontos-de-weapon-set",
      "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
+     "texto": "+2 passivas e +2 de Weapon Set",
      "como": "Matar Kabala, Constrictor Queen",
      "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     },
@@ -636,6 +657,9 @@
      "como": "Matar o Rare Beetle (Ninth Treasure of Keth)",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G2_4_2"
    ]
   },
   {
@@ -661,6 +685,9 @@
      "como": "Suspicious Sarcophagus",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G2_4_3"
    ]
   },
   {
@@ -692,6 +719,9 @@
      "texto": "Abyss garantido nesta zona",
      "como": ""
     }
+   ],
+   "ids": [
+    "G2_6"
    ]
   },
   {
@@ -717,6 +747,9 @@
      "como": "Matar Zalmarath, the Colossus",
      "conferir": true
     }
+   ],
+   "ids": [
+    "G2_7"
    ]
   },
   {
@@ -729,7 +762,7 @@
     {
      "id": "2-pontos-de-weapon-set",
      "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
+     "texto": "+2 passivas e +2 de Weapon Set",
      "como": "Achar o corpo com a Final Letter e entregar ao Shambrin",
      "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     },
@@ -747,6 +780,9 @@
      "como": "Matar os Watchful Twins (Barya reserva)",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G2_8"
    ]
   },
   {
@@ -765,6 +801,9 @@
      "como": "Rare Urn (Hushed Urn)",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G2_9_1"
    ]
   },
   {
@@ -781,8 +820,11 @@
      "tipo": "res",
      "texto": "+10% Resistência a Raio",
      "como": "Santuário das Sisters of Garukhan (fácil de perder!)",
-     "detectar": "Lightning Resistance|Resist[eê]ncia a (Raio|Rel[aâ]mpago)"
+     "detectar": "10%.*(Lightning Resistance|Resist[eê]ncia a (Raio|Rel[aâ]mpago))"
     }
+   ],
+   "ids": [
+    "G2_9_2"
    ]
   },
   {
@@ -793,7 +835,10 @@
     "Dreadnought"
    ],
    "objetivo": "Matar {Jamanra, the Abomination} (chefe do ato)",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G2_12"
+   ]
   },
   {
    "id": "sandswept-marsh",
@@ -818,6 +863,9 @@
      "como": "Baú da Orok Campfire (sempre dropa)",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G3_1"
    ]
   },
   {
@@ -847,7 +895,7 @@
     {
      "id": "2-pontos-de-weapon-set",
      "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
+     "texto": "+2 passivas e +2 de Weapon Set",
      "como": "Matar Mighty Silverfist",
      "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     },
@@ -903,6 +951,9 @@
      "texto": "Acampamento de vendedor escondido",
      "como": ""
     }
+   ],
+   "ids": [
+    "G3_2_1"
    ]
   },
   {
@@ -928,6 +979,9 @@
      "como": "Drop do Xyclucian",
      "conferir": true
     }
+   ],
+   "ids": [
+    "G3_5"
    ]
   },
   {
@@ -946,6 +1000,9 @@
      "como": "Matar Blackjaw, the Remnant (precisa de Lesser Soul Core p/ abrir)",
      "detectar": "Fire Resistance|Resist[eê]ncia a Fogo"
     }
+   ],
+   "ids": [
+    "G3_6_1"
    ]
   },
   {
@@ -970,6 +1027,9 @@
      "texto": "Altar de corrupção no Paquate's Mechanism",
      "como": ""
     }
+   ],
+   "ids": [
+    "G3_6_2"
    ]
   },
   {
@@ -989,7 +1049,7 @@
      "tipo": "buff",
      "texto": "+30 Spirit + Uncut Spirit Gem",
      "como": "Matar Ignagduk, the Bog Witch",
-     "detectar": "Spirit|Esp[ií]rito"
+     "detectar": "\\+?30\\D+(Spirit|Esp[ií]rito)"
     }
    ]
   },
@@ -1001,7 +1061,10 @@
     "Matlan Waterways"
    ],
    "objetivo": "Pisar nas placas para abrir as comportas e drenar a cidade",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G3_2_2"
+   ]
   },
   {
    "id": "drowned-city",
@@ -1011,7 +1074,10 @@
     "Drowned City"
    ],
    "objetivo": "Atravessar até o {Apex of Filth}",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G3_8"
+   ]
   },
   {
    "id": "apex-of-filth",
@@ -1021,7 +1087,10 @@
     "The Apex of Filth"
    ],
    "objetivo": "Matar a {Queen of Filth} e pegar o {Temple Door Idol}",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G3_11"
+   ]
   },
   {
    "id": "temple-of-kopec",
@@ -1039,6 +1108,9 @@
      "como": "Matar Ketzuli, High Priest of the Sun",
      "conferir": true
     }
+   ],
+   "ids": [
+    "G3_12"
    ]
   },
   {
@@ -1061,6 +1133,9 @@
      "texto": "Sacrificial Heart",
      "como": "Drop de Vaal Goliath — levar ao altar em Aggorat"
     }
+   ],
+   "ids": [
+    "G3_14"
    ]
   },
   {
@@ -1086,6 +1161,9 @@
      "conferir": true,
      "opcional": true
     }
+   ],
+   "ids": [
+    "G3_9"
    ]
   },
   {
@@ -1098,10 +1176,13 @@
     {
      "id": "2-pontos-de-weapon-set",
      "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
+     "texto": "+2 passivas e +2 de Weapon Set",
      "como": "Oferecer o Sacrificial Heart no altar",
      "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
+   ],
+   "ids": [
+    "G3_16"
    ]
   },
   {
@@ -1112,7 +1193,10 @@
     "Black Chambers"
    ],
    "objetivo": "Matar {Doryani} no {Testing Pit} (chefe do ato)",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G3_17"
+   ]
   },
   {
    "id": "kingsmarch",
@@ -1123,15 +1207,7 @@
     "G4_town"
    ],
    "objetivo": "Falar com o {Makoru} no barco para escolher a próxima ilha",
-   "itens": [
-    {
-     "id": "2-pontos-de-weapon-set-pos-interludi",
-     "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set (pós-Interlúdios)",
-     "como": "Voltar ao Hooded One depois dos 3 Interlúdios",
-     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
-    }
-   ],
+   "itens": [],
    "cidade": true
   },
   {
@@ -1140,7 +1216,10 @@
    "zona": "Kedge Bay",
    "aliases": [],
    "objetivo": "Achar a entrada de {Journey's End} ({Torn Map Piece} no {Dead Man's Chest})",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G4_2_1"
+   ]
   },
   {
    "id": "journey-s-end",
@@ -1152,10 +1231,13 @@
     {
      "id": "2-pontos-de-weapon-set",
      "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
-     "como": "Matar Omniphobia, Fear Manifest (fazer Dark Mists antes)",
+     "texto": "+2 passivas e +2 de Weapon Set",
+     "como": "Fazer Dark Mists, matar Omniphobia e falar com o Tujen em Kingsmarch (Mist-shrouded Tome, que também dá 7.500 gold e Uncut Skill Gem nv 13)",
      "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
+   ],
+   "ids": [
+    "G4_2_2"
    ]
   },
   {
@@ -1168,20 +1250,20 @@
    "ids": [
     "G4_1_1"
    ],
-   "objetivo": "Achar a entrada das {Volcanic Warrens}",
+   "objetivo": "Matar {The Blind Beast} (+10% Res. Raio) e achar a entrada das {Volcanic Warrens}",
    "itens": [
+    {
+     "id": "10-resistencia-a-raio",
+     "tipo": "res",
+     "texto": "+10% Resistência a Raio",
+     "como": "Matar The Blind Beast e beber a Sulphite Potion (vem com Uncut Skill Gem nv 12)",
+     "detectar": "10%.*(Lightning Resistance|Resist[eê]ncia a (Raio|Rel[aâ]mpago))"
+    },
     {
      "id": "lesser-jeweller-s-orb",
      "tipo": "item",
      "texto": "Lesser Jeweller's Orb",
      "como": "Interagível na muralha externa",
-     "opcional": true
-    },
-    {
-     "id": "greater-rune",
-     "tipo": "item",
-     "texto": "Greater Rune",
-     "como": "Matar o Blind Beast",
      "opcional": true
     },
     {
@@ -1210,6 +1292,9 @@
      "como": "Matar o Golem de Fogo ou de Raio",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G4_1_2"
    ]
   },
   {
@@ -1220,6 +1305,12 @@
    "objetivo": "Matar o {Great White One} ({Shark Fin}) e achar as {Singing Caverns}",
    "itens": [
     {
+     "id": "licao-do-kaimana",
+     "tipo": "escolha",
+     "texto": "Kaom's Lesson (+30% Armour/Evasão/ES) OU Rakiata's Lesson",
+     "como": "Matar o Great White One e entregar a Shark Fin ao Kaimana (Ngakanu ou Kingsmarch). Rakiata: 15% da Armour vale contra dano elemental, Deflection = 12% da Evasão e recarga de ES 12% mais cedo"
+    },
+    {
      "id": "uncut-support-gem-nv-4",
      "tipo": "suporte",
      "texto": "Uncut Support Gem (nv 4)",
@@ -1227,6 +1318,9 @@
      "conferir": true,
      "opcional": true
     }
+   ],
+   "ids": [
+    "G4_3_1"
    ]
   },
   {
@@ -1245,6 +1339,9 @@
      "como": "Pérola da Beckoning Clam — entregar ao Rog em Kingsmarch",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G4_3_2"
    ]
   },
   {
@@ -1253,7 +1350,10 @@
    "zona": "Shrike Island",
    "aliases": [],
    "objetivo": "Matar o {Scourge of the Skies} na ponte estreita (peça da arma)",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G4_7"
+   ]
   },
   {
    "id": "abandoned-prison",
@@ -1271,6 +1371,9 @@
      "como": "Achar a Goddess of Justice",
      "detectar": "Flask|Frasco"
     }
+   ],
+   "ids": [
+    "G4_5_1"
    ]
   },
   {
@@ -1279,7 +1382,10 @@
    "zona": "Solitary Confinement",
    "aliases": [],
    "objetivo": "Matar {The Prisoner} usando a {Ballista} (peça da arma)",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G4_5_2"
+   ]
   },
   {
    "id": "eye-of-hinekora",
@@ -1296,8 +1402,11 @@
      "tipo": "buff",
      "texto": "+5% Mana máxima",
      "como": "Interagir no Silent Hall (sem combate)",
-     "detectar": "Maximum Mana|Mana M[aá]xima"
+     "detectar": "maximum \\[?Mana|Mana m[aá]xima"
     }
+   ],
+   "ids": [
+    "G4_4_1"
    ]
   },
   {
@@ -1314,40 +1423,46 @@
      "tipo": "escolha",
      "texto": "Trial 1: +5 Destreza OU +5% Res. Raio",
      "como": "Completar os 3 trials",
-     "detectar": "Dexterity|Lightning Resistance|Destreza|Resist[eê]ncia a (Raio|Rel[aâ]mpago)"
+     "detectar": "Dexterity|5%.*Lightning Resistance|Destreza|Resist[eê]ncia a (Raio|Rel[aâ]mpago)"
     },
     {
      "id": "trial-2-5-inteligencia-ou-5-res-frio",
      "tipo": "escolha",
      "texto": "Trial 2: +5 Inteligência OU +5% Res. Frio",
      "como": "",
-     "detectar": "Intelligence|Cold Resistance|Intelig[eê]ncia|Resist[eê]ncia a Frio"
+     "detectar": "Intelligence|5%.*Cold Resistance|Intelig[eê]ncia|Resist[eê]ncia a Frio"
     },
     {
      "id": "trial-3-5-forca-ou-5-res-fogo",
      "tipo": "escolha",
      "texto": "Trial 3: +5 Força OU +5% Res. Fogo",
      "como": "",
-     "detectar": "Strength|Fire Resistance|For[cç]a|Resist[eê]ncia a Fogo"
+     "detectar": "Strength|5%.*Fire Resistance|For[cç]a|Resist[eê]ncia a Fogo"
     }
+   ],
+   "ids": [
+    "G4_4_2"
    ]
   },
   {
    "id": "trail-of-the-ancestors",
    "ato": "Ato 4",
-   "zona": "Trail of the Ancestors",
+   "zona": "Trial of the Ancestors",
    "aliases": [
-    "The Trail of the Ancestors"
+    "Trail of the Ancestors"
    ],
    "objetivo": "Matar {Yama the White}",
    "itens": [
     {
      "id": "2-pontos-de-weapon-set",
      "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
-     "como": "Matar Yama the White",
+     "texto": "+2 passivas e +2 de Weapon Set",
+     "como": "Matar Yama the White (Tattoo of Hinekora)",
      "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
+   ],
+   "ids": [
+    "G4_4_3"
    ]
   },
   {
@@ -1364,6 +1479,10 @@
      "como": "Morning Bell = Regals · Evening Bell = Exalts",
      "opcional": true
     }
+   ],
+   "ids": [
+    "G4_8a",
+    "G4_8b"
    ]
   },
   {
@@ -1372,7 +1491,10 @@
    "zona": "The Excavation",
    "aliases": [],
    "objetivo": "Matar {Benedictus, First Herald of Utopia} e entrar no {Excavated Site}",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G4_10"
+   ]
   },
   {
    "id": "ngakanu",
@@ -1380,7 +1502,11 @@
    "zona": "Ngakanu",
    "aliases": [],
    "objetivo": "Atravessar {Ngakanu} até a entrada do {Heart of the Tribe}",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G4_11_1a",
+    "G4_11_1b"
+   ]
   },
   {
    "id": "heart-of-the-tribe",
@@ -1388,7 +1514,10 @@
    "zona": "Heart of the Tribe",
    "aliases": [],
    "objetivo": "Matar {Tavakai} (chefe do ato) e falar com o {Hooded One} em {Kingsmarch}",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G4_11_2"
+   ]
   },
   {
    "id": "plunder-s-point",
@@ -1396,171 +1525,423 @@
    "zona": "Plunder's Point",
    "aliases": [],
    "objetivo": "Opcional: abre com os 4 {Torn Map Pieces}",
-   "itens": []
+   "itens": [],
+   "ids": [
+    "G4_13"
+   ]
   },
   {
-   "id": "refuge",
-   "ato": "Interlúdio 1",
-   "zona": "The Refuge",
-   "aliases": [
-    "Refuge"
+   "id": "hideaway",
+   "ato": "Ato 5",
+   "zona": "The Hideaway",
+   "aliases": [],
+   "ids": [
+    "G5_town"
    ],
-   "ids": [],
    "cidade": true,
    "objetivo": "",
    "itens": []
   },
   {
-   "id": "holten",
-   "ato": "Interlúdio 1",
-   "zona": "Holten",
-   "aliases": [],
-   "objetivo": "Achar as entradas da {Holten Estate} e de {Wolvenhold}",
-   "itens": [
-    {
-     "id": "vendedor-troca-greater-runes-por-gol",
-     "tipo": "dica",
-     "texto": "Vendedor troca Greater Runes por gold",
-     "como": "Interagir com o Soul of the Ferryman"
-    }
-   ]
-  },
-  {
-   "id": "wolvenhold",
-   "ato": "Interlúdio 1",
-   "zona": "Wolvenhold",
+   "id": "oriath-harbour",
+   "ato": "Ato 5",
+   "zona": "Oriath Harbour",
    "aliases": [],
    "ids": [
-    "P1_5"
+    "G5_1"
    ],
-   "objetivo": "Matar {Oswin, the Dread Warden}",
-   "itens": [
-    {
-     "id": "2-pontos-de-weapon-set",
-     "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
-     "como": "Matar Oswin, the Dread Warden",
-     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
-    }
-   ]
-  },
-  {
-   "id": "holten-estate",
-   "ato": "Interlúdio 1",
-   "zona": "Holten Estate",
-   "aliases": [],
-   "objetivo": "Matar {Thane Wulfric} e {Lady Elswyth} e falar com o {Renly} no {Refuge}",
+   "objetivo": "Libertar o {Cedrus} nas muralhas e matar {Odyg, the Watch Sergeant}",
    "itens": []
   },
   {
-   "id": "khari-crossing",
-   "ato": "Interlúdio 2",
-   "zona": "Khari Crossing",
-   "aliases": [
-    "The Khari Crossing"
-   ],
+   "id": "slums-of-theopolis",
+   "ato": "Ato 5",
+   "zona": "Slums of Theopolis",
+   "aliases": [],
    "ids": [
-    "P2_1"
+    "G5_2"
    ],
-   "objetivo": "Matar {Akthi} e {Anundr} e falar com {Risu}",
-   "itens": [
-    {
-     "id": "2-pontos-de-weapon-set",
-     "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
-     "como": "Matar Akthi e Anundr e falar com Risu",
-     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
-    }
-   ]
+   "objetivo": "Achar a entrada de {The Cisterns} (esta zona não tem waypoint)",
+   "itens": []
   },
   {
-   "id": "skullmaw-stairway",
-   "ato": "Interlúdio 2",
-   "zona": "Skullmaw Stairway",
-   "aliases": [
-    "The Skullmaw Stairway"
+   "id": "cisterns",
+   "ato": "Ato 5",
+   "zona": "The Cisterns",
+   "aliases": [],
+   "ids": [
+    "G5_3_1"
    ],
-   "objetivo": "Seguir o caminho até o {Molten One's Gift} no final",
+   "objetivo": "Destruir os {Roach Nests} da roda d'água (+5% Vida) e matar {The Vermin Lord}",
    "itens": [
     {
      "id": "5-vida-maxima",
      "tipo": "buff",
      "texto": "+5% Vida máxima",
-     "como": "Molten One's Gift no Molten Shrine",
-     "detectar": "Maximum Life|Vida M[aá]xima"
+     "como": "Restoring the Supply: falar com a Elwynian na Hideaway, destruir os Roach Nests na roda d'água, voltar a ela e beber o Mysterious Vial",
+     "detectar": "5% increased maximum \\[?Life|5% .*Vida m[aá]xima"
     }
    ]
   },
   {
-   "id": "qimah",
-   "ato": "Interlúdio 2",
-   "zona": "Qimah",
+   "id": "plaza-of-patrons",
+   "ato": "Ato 5",
+   "zona": "Plaza of Patrons",
+   "aliases": [],
+   "ids": [
+    "G5_5"
+   ],
+   "objetivo": "Matar o {Profane Colossus}, invocar o {Cedrus} e passar no {Grand Arena} (+2 pontos) antes do {Eternal Pantheon}",
+   "itens": []
+  },
+  {
+   "id": "grand-arena",
+   "ato": "Ato 5",
+   "zona": "The Grand Arena",
    "aliases": [
-    "Qimah Seven Pillars",
-    "Seven Pillars"
+    "Grand Arena"
    ],
    "ids": [
-    "P2_6"
+    "G5_6"
    ],
-   "objetivo": "Escolher a bênção de um dos 7 pilares",
+   "objetivo": "Matar {Thrax, Cyclops of Trarthus} e levar a {Veronica} (+2 pontos)",
    "itens": [
     {
-     "id": "bencao-de-1-dos-7-pilares-trocavel",
-     "tipo": "escolha",
-     "texto": "Bênção de 1 dos 7 pilares (trocável)",
-     "como": "+5 Atributos / +5% Res. Elem. / +12% Cooldown / +3% Vel. Mov. / +20% Presence AoE / +15% Defesas / +5% EXP"
-    }
-   ]
-  },
-  {
-   "id": "kriar-village",
-   "ato": "Interlúdio 3",
-   "zona": "Kriar Village",
-   "aliases": [],
-   "objetivo": "Matar {Lythara, the Wayward Spear}",
-   "itens": [
-    {
-     "id": "40-spirit",
-     "tipo": "buff",
-     "texto": "+40 Spirit",
-     "como": "Matar Lythara, the Wayward Spear",
-     "detectar": "Spirit|Esp[ií]rito"
-    }
-   ]
-  },
-  {
-   "id": "howling-caves",
-   "ato": "Interlúdio 3",
-   "zona": "Howling Caves",
-   "aliases": [
-    "The Howling Caves"
-   ],
-   "objetivo": "Matar {The Abominable Yeti}",
-   "itens": [
-    {
-     "id": "2-pontos-de-weapon-set",
+     "id": "2-passivas-e-2-de-weapon-set",
      "tipo": "pontos",
-     "texto": "+2 pontos de Weapon Set",
-     "como": "Matar The Abominable Yeti",
+     "texto": "+2 passivas e +2 de Weapon Set",
+     "como": "Dear Veronica: invocar o Cedrus na Plaza, matar Thrax, pegar a Veronica e falar com o Cedrus/Elwynian na Hideaway",
      "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
    ]
   },
   {
-   "id": "kriar-peaks",
-   "ato": "Interlúdio 3",
-   "zona": "Kriar Peaks",
-   "aliases": [
-    "The Kriar Peaks"
+   "id": "eternal-pantheon",
+   "ato": "Ato 5",
+   "zona": "Eternal Pantheon",
+   "aliases": [],
+   "ids": [
+    "G5_7"
    ],
-   "objetivo": "Falar com {Elder Madox} (item único grátis)",
+   "objetivo": "Invocar o {Cedrus} e o {Hooded One} no {Temple of Innocence} e falar com a {Innocence}",
    "itens": [
     {
-     "id": "item-unico-gratis",
+     "id": "item-do-puzzle-das-estatuas",
      "tipo": "item",
-     "texto": "Item único grátis",
-     "como": "Falar com Elder Madox",
+     "texto": "Gold e item aleatório (pode ser único)",
+     "como": "Ring of Statues: resolver o puzzle das estátuas e abrir o sarcófago",
      "opcional": true
+    }
+   ]
+  },
+  {
+   "id": "hallowed-tombs",
+   "ato": "Ato 5",
+   "zona": "The Hallowed Tombs",
+   "aliases": [
+    "Hallowed Tombs"
+   ],
+   "ids": [
+    "G5_8_1"
+   ],
+   "objetivo": "Matar {Caelus, Blighted Knight} e achar a saída para os {Gardens of Cecilia} (no {Blighted Crypt}: +40 Spirit)",
+   "itens": []
+  },
+  {
+   "id": "blighted-crypt",
+   "ato": "Ato 5",
+   "zona": "Blighted Crypt",
+   "aliases": [
+    "The Blighted Crypt"
+   ],
+   "ids": [
+    "G5_8_2"
+   ],
+   "objetivo": "Invocar a {Elwynian}, destruir o {Heart of the Blight} e matar a {Blighted Revulsion} (+40 Spirit)",
+   "itens": [
+    {
+     "id": "40-spirit",
+     "tipo": "buff",
+     "texto": "+40 Spirit",
+     "como": "The Blighted: pegar e usar a Gemcrust Skull. A zona é nível 58: dá pra voltar depois da Estate of the High Templar",
+     "detectar": "\\+?40\\D+(Spirit|Esp[ií]rito)"
+    },
+    {
+     "id": "uncut-skill-gem-nv-14",
+     "tipo": "gema",
+     "texto": "Uncut Skill Gem (nv 14)",
+     "como": "Recompensa da Elwynian na Hideaway depois de The Blighted",
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "id": "gardens-of-cecilia",
+   "ato": "Ato 5",
+   "zona": "Gardens of Cecilia",
+   "aliases": [],
+   "ids": [
+    "G5_9"
+   ],
+   "objetivo": "Atravessar até {Fallen Estates}",
+   "itens": []
+  },
+  {
+   "id": "fallen-estates",
+   "ato": "Ato 5",
+   "zona": "Fallen Estates",
+   "aliases": [
+    "The Fallen Estates"
+   ],
+   "ids": [
+    "G5_10"
+   ],
+   "objetivo": "Chegar ao portão e invocar o {Cedrus} e a {Elwynian} para entrar na {Estate of the High Templar}",
+   "itens": []
+  },
+  {
+   "id": "estate-of-the-high-templar",
+   "ato": "Ato 5",
+   "zona": "Estate of the High Templar",
+   "aliases": [],
+   "ids": [
+    "G5_11"
+   ],
+   "objetivo": "Achar os 4 {Busts}, pôr nos pedestais do {Dining Hall} e matar {Siro, the Tortured Beast}",
+   "itens": []
+  },
+  {
+   "id": "undercroft",
+   "ato": "Ato 5",
+   "zona": "The Undercroft",
+   "aliases": [],
+   "ids": [
+    "G5_12"
+   ],
+   "objetivo": "Achar a saída para o {Cradle of the Nine} (no {Den of Pleasure}: +2 pontos)",
+   "itens": []
+  },
+  {
+   "id": "den-of-pleasure",
+   "ato": "Ato 5",
+   "zona": "Den of Pleasure",
+   "aliases": [
+    "The Den of Pleasure"
+   ],
+   "ids": [
+    "G5_4"
+   ],
+   "objetivo": "Matar {Armando, the Showman} no {Theater of Flesh} (+2 pontos)",
+   "itens": [
+    {
+     "id": "2-passivas-e-2-de-weapon-set",
+     "tipo": "pontos",
+     "texto": "+2 passivas e +2 de Weapon Set",
+     "como": "Pleasure and Pain: matar Armando e usar o Book of Specialisation. Entradas na Undercroft e nas Fallen Estates",
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
+    },
+    {
+     "id": "5-rogue-s-markers",
+     "tipo": "item",
+     "texto": "5 Rogue's Markers",
+     "como": "Junto com o livro do Armando",
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "id": "cradle-of-the-nine",
+   "ato": "Ato 5",
+   "zona": "Cradle of the Nine",
+   "aliases": [
+    "The Cradle of the Nine"
+   ],
+   "ids": [
+    "G5_13"
+   ],
+   "objetivo": "Assistir à {Choosing Ceremony}, falar com a {Essie} e matar {Paulius, Protector of the Nine}",
+   "itens": [
+    {
+     "id": "twilight-doctrine",
+     "tipo": "item",
+     "texto": "Twilight Doctrine (experiência)",
+     "como": "Drop do Rector Austerus — clique direito para ganhar XP",
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "id": "procession-hall",
+   "ato": "Ato 5",
+   "zona": "The Procession Hall",
+   "aliases": [
+    "Procession Hall"
+   ],
+   "ids": [
+    "G5_14"
+   ],
+   "objetivo": "Matar {Nero, Pontifex of Utopia}",
+   "itens": []
+  },
+  {
+   "id": "noble-terraces",
+   "ato": "Ato 5",
+   "zona": "Noble Terraces",
+   "aliases": [
+    "The Noble Terraces"
+   ],
+   "ids": [
+    "G5_15"
+   ],
+   "objetivo": "Matar {Magnus, Gavel of the Saviour} e puxar a alavanca do {Sea Gate}",
+   "itens": []
+  },
+  {
+   "id": "square-of-the-saviour",
+   "ato": "Ato 5",
+   "zona": "Square of the Saviour",
+   "aliases": [
+    "The Square of the Saviour"
+   ],
+   "ids": [
+    "G5_16"
+   ],
+   "objetivo": "Matar {Lumerius, the Saviour} (chefe do ato)",
+   "itens": []
+  },
+  {
+   "id": "all-that-remains",
+   "ato": "Ato 6",
+   "zona": "All That Remains",
+   "aliases": [],
+   "ids": [
+    "G6_town"
+   ],
+   "cidade": true,
+   "objetivo": "",
+   "itens": []
+  },
+  {
+   "id": "corrupted-expanse",
+   "ato": "Ato 6",
+   "zona": "Corrupted Expanse",
+   "aliases": [
+    "The Corrupted Expanse"
+   ],
+   "ids": [
+    "G6_1"
+   ],
+   "objetivo": "Falar com o {Hooded One} e entrar nos 3 sonhos, em qualquer ordem; depois, no {Oriana's Dream}",
+   "itens": []
+  },
+  {
+   "id": "asala-s-dream",
+   "ato": "Ato 6",
+   "zona": "Asala's Dream",
+   "aliases": [],
+   "ids": [
+    "G6_2"
+   ],
+   "objetivo": "Derrotar {Asala, the Divine Sekhema} e abrir o casulo para libertá-la",
+   "itens": []
+  },
+  {
+   "id": "doryani-s-dream",
+   "ato": "Ato 6",
+   "zona": "Doryani's Dream",
+   "aliases": [],
+   "ids": [
+    "G6_3"
+   ],
+   "objetivo": "Derrotar {Doryani, the Prodigium} e abrir o casulo para libertá-lo",
+   "itens": []
+  },
+  {
+   "id": "tavakai-s-dream",
+   "ato": "Ato 6",
+   "zona": "Tavakai's Dream",
+   "aliases": [],
+   "ids": [
+    "G6_4"
+   ],
+   "objetivo": "Derrotar {Tavakai, the Ngakuramakoi} e abrir o casulo para libertá-lo",
+   "itens": []
+  },
+  {
+   "id": "oriana-s-dream",
+   "ato": "Ato 6",
+   "zona": "Oriana's Dream",
+   "aliases": [],
+   "ids": [
+    "G6_5"
+   ],
+   "objetivo": "Matar {Oriana, the Fractured} na {Church of the Fractured} (+2 pontos)",
+   "itens": [
+    {
+     "id": "2-passivas-e-2-de-weapon-set",
+     "tipo": "pontos",
+     "texto": "+2 passivas e +2 de Weapon Set",
+     "como": "Matar Oriana, the Fractured (Book of Specialisation)",
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
+    }
+   ]
+  },
+  {
+   "id": "domain-of-the-beast",
+   "ato": "Ato 6",
+   "zona": "Domain of the Beast",
+   "aliases": [],
+   "ids": [
+    "G6_6_1"
+   ],
+   "objetivo": "Achar a entrada do {Nexus of Nightmare}",
+   "itens": [
+    {
+     "id": "essencias",
+     "tipo": "item",
+     "texto": "Essências",
+     "como": "Cristais pelo caminho",
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "id": "nexus-of-nightmare",
+   "ato": "Ato 6",
+   "zona": "Nexus of Nightmare",
+   "aliases": [],
+   "ids": [
+    "G6_6_2"
+   ],
+   "objetivo": "Matar {The Beast} (chefe final) e falar com o {Doryani} (+2 pontos no Refuge)",
+   "itens": [
+    {
+     "id": "strongboxes",
+     "tipo": "item",
+     "texto": "Strongboxes",
+     "como": "Aparecem depois do The Beast",
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "id": "ziggurat-refuge",
+   "ato": "Ato 6",
+   "zona": "The Ziggurat Refuge",
+   "aliases": [
+    "Ziggurat Refuge"
+   ],
+   "ids": [
+    "G_Endgame_Town"
+   ],
+   "objetivo": "Falar com o {Doryani} (+2 pontos). Fim da campanha!",
+   "itens": [
+    {
+     "id": "2-passivas-e-2-de-weapon-set",
+     "tipo": "pontos",
+     "texto": "+2 passivas e +2 de Weapon Set",
+     "como": "Falar com o Doryani depois de matar The Beast",
+     "detectar": "Weapon Set Passive Skill Points|Conjunto de Armas"
     }
    ]
   }

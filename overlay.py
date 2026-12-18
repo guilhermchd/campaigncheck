@@ -488,10 +488,14 @@ class LogParser:
     RE_RECEBEU = re.compile(r"\] : (\S+) (?:has received|recebeu) (.+?)\.?\s*$")
     RE_VOCE = re.compile(r"\] : (?:You have received|Voc[eê] recebeu) (.+?)\.?\s*$")
     RE_COLCHETE = re.compile(r"\[(?:[^|\]]*\|)?([^\]]+)\]")
+    # "Fulano has joined/left the area" só aparece para OUTROS jogadores (grupo): o nível e as
+    # recompensas deles não podem ser confundidos com os do seu personagem
+    RE_OUTRO = re.compile(r"\] : (\S+) (?:has (?:joined|left) the area|(?:entrou n|saiu d)a [aá]rea)")
 
     def __init__(self, padroes):
         self.re_entrada = [re.compile(p) for p in padroes]
         self.pid = None
+        self.outros = set()
 
     def feed(self, linha):
         evs = []
@@ -512,8 +516,14 @@ class LogParser:
         if m:
             nome = m.group(1).strip()
             return evs + ([] if self.RE_IGNORAR.match(nome) else [("zona", nome)])
+        m = self.RE_OUTRO.search(linha)
+        if m:
+            self.outros.add(m.group(1))
+            return evs
         m = self.RE_NIVEL.search(linha)
         if m:
+            if m.group(1) in self.outros:
+                return evs
             return evs + [("personagem", m.group(1)),
                           ("nivel", m.group(1), int(m.group(3)), m.group(2))]
         m = self.RE_VOCE.search(linha)          # antes do RE_RECEBEU ("Você recebeu")
@@ -521,6 +531,8 @@ class LogParser:
             return evs + [("recompensa", self.RE_COLCHETE.sub(r"\1", m.group(1)), ts)]
         m = self.RE_RECEBEU.search(linha)
         if m:
+            if m.group(1) in self.outros:
+                return evs
             return evs + [("personagem", m.group(1)),
                           ("recompensa", self.RE_COLCHETE.sub(r"\1", m.group(2)), ts)]
         for r in self.re_entrada:
