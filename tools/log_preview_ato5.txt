@@ -1,0 +1,29 @@
+2026/12/12 01:00:00 1 a [INFO Client 4242] Async connecting to sao.login.pathofexile2.com:21271
+2026/12/12 01:02:00 1 a [DEBUG Client 4242] Generating level 54 area "G5_1" with seed 1
+2026/12/12 01:02:00 1 a [INFO Client 4242] [SCENE] Set Source [Oriath Harbour]
+2026/12/12 01:03:00 1 a [INFO Client 4242] : zkrGoesShadow (Infiltrator) is now level 54
+2026/12/12 01:04:00 1 a [DEBUG Client 4242] Generating level 60 area "G5_town" with seed 1
+2026/12/12 01:04:00 1 a [INFO Client 4242] [SCENE] Set Source [The Hideaway]
+2026/12/12 01:05:00 1 a [DEBUG Client 4242] Generating level 54 area "G5_2" with seed 1
+2026/12/12 01:05:00 1 a [INFO Client 4242] [SCENE] Set Source [Slums of Theopolis]
+2026/12/12 01:06:00 1 a [DEBUG Client 4242] Generating level 55 area "G5_3_1" with seed 1
+2026/12/12 01:06:00 1 a [INFO Client 4242] [SCENE] Set Source [The Cisterns]
+2026/12/12 01:07:00 1 a [INFO Client 4242] : Fulano has joined the area.
+2026/12/12 01:08:00 1 a [INFO Client 4242] : Fulano (Infiltrator) is now level 55
+2026/12/12 01:09:00 1 a [DEBUG Client 4242] Generating level 60 area "G5_town" with seed 1
+2026/12/12 01:09:00 1 a [INFO Client 4242] [SCENE] Set Source [The Hideaway]
+2026/12/12 01:10:00 1 a [INFO Client 4242] : zkrGoesShadow has received 5% increased maximum [Life|Life].
+2026/12/12 01:11:00 1 a [DEBUG Client 4242] Generating level 55 area "G5_5" with seed 1
+2026/12/12 01:11:00 1 a [INFO Client 4242] [SCENE] Set Source [Plaza of Patrons]
+2026/12/12 01:12:00 1 a [DEBUG Client 4242] Generating level 56 area "G5_6" with seed 1
+2026/12/12 01:12:00 1 a [INFO Client 4242] [SCENE] Set Source [The Grand Arena]
+2026/12/12 01:13:00 1 a [DEBUG Client 4242] Generating level 60 area "G5_town" with seed 1
+2026/12/12 01:13:00 1 a [INFO Client 4242] [SCENE] Set Source [The Hideaway]
+2026/12/12 01:14:00 1 a [INFO Client 4242] : You have received 2 Passive Skill Points.
+2026/12/12 01:15:00 1 a [INFO Client 4242] : You have received 2 Weapon Set Passive Skill Points.
+2026/12/12 01:16:00 1 a [DEBUG Client 4242] Generating level 56 area "G5_7" with seed 1
+2026/12/12 01:16:00 1 a [INFO Client 4242] [SCENE] Set Source [Eternal Pantheon]
+2026/12/12 01:17:00 1 a [DEBUG Client 4242] Generating level 56 area "G5_8_1" with seed 1
+2026/12/12 01:17:00 1 a [INFO Client 4242] [SCENE] Set Source [The Hallowed Tombs]
+2026/12/12 01:18:00 1 a [DEBUG Client 4242] Generating level 58 area "G5_8_2" with seed 1
+2026/12/12 01:18:00 1 a [INFO Client 4242] [SCENE] Set Source [Blighted Crypt]

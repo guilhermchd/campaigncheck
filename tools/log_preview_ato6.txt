@@ -1,0 +1,12 @@
+2026/12/12 01:00:00 1 a [INFO Client 4242] Async connecting to sao.login.pathofexile2.com:21271
+2026/12/12 01:02:00 1 a [DEBUG Client 4242] Generating level 60 area "G5_16" with seed 1
+2026/12/12 01:02:00 1 a [INFO Client 4242] [SCENE] Set Source [Square of the Saviour]
+2026/12/12 01:03:00 1 a [INFO Client 4242] : zkrGoesShadow (Infiltrator) is now level 61
+2026/12/12 01:04:00 1 a [DEBUG Client 4242] Generating level 64 area "G6_town" with seed 1
+2026/12/12 01:04:00 1 a [INFO Client 4242] [SCENE] Set Source [All That Remains]
+2026/12/12 01:05:00 1 a [DEBUG Client 4242] Generating level 61 area "G6_1" with seed 1
+2026/12/12 01:05:00 1 a [INFO Client 4242] [SCENE] Set Source [Corrupted Expanse]
+2026/12/12 01:06:00 1 a [DEBUG Client 4242] Generating level 61 area "G6_2" with seed 1
+2026/12/12 01:06:00 1 a [INFO Client 4242] [SCENE] Set Source [Asala's Dream]
+2026/12/12 01:07:00 1 a [DEBUG Client 4242] Generating level 64 area "G6_town" with seed 1
+2026/12/12 01:07:00 1 a [INFO Client 4242] [SCENE] Set Source [All That Remains]

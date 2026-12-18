@@ -41,6 +41,16 @@ jobs:
           $env:CAMPAIGNCHECK_SHOTS = $pasta
           $env:CAMPAIGNCHECK_PREVIEW = "${{ github.workspace }}\tools\log_preview_vazio.txt"
           python overlay.py
+          $pasta = "${{ github.workspace }}\preview-shots\ato5"
+          New-Item -ItemType Directory -Force $pasta | Out-Null
+          $env:CAMPAIGNCHECK_SHOTS = $pasta
+          $env:CAMPAIGNCHECK_PREVIEW = "${{ github.workspace }}\tools\log_preview_ato5.txt"
+          python overlay.py
+          $pasta = "${{ github.workspace }}\preview-shots\ato6"
+          New-Item -ItemType Directory -Force $pasta | Out-Null
+          $env:CAMPAIGNCHECK_SHOTS = $pasta
+          $env:CAMPAIGNCHECK_PREVIEW = "${{ github.workspace }}\tools\log_preview_ato6.txt"
+          python overlay.py
           $env:CAMPAIGNCHECK_PREVIEW = "${{ github.workspace }}\tools\log_preview.txt"
           foreach ($e in @("0.75")) {
             $pasta = "${{ github.workspace }}\preview-shots\escala-$e"

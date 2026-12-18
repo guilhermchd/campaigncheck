@@ -12,6 +12,7 @@ Dados do usuário ficam em %APPDATA%\\WanderlustHelper:
   config.json, progresso.json, notas.json, zonas_novas.json, ids_aprendidos.json,
   objetivos.json (cópia baixada do repositório), icones/, obs_objetivos.txt
 """
+import hashlib
 import json
 import os
 import queue
@@ -338,6 +339,18 @@ def atualizar_dados(fila, silencioso=True):
             fila.put(("aviso", f"Não consegui atualizar os dados: {e}"))
 
 
+def reabrir(exe=None):
+    """Abre uma cópia nova do programa (depois de atualizar ou mudar o tamanho).
+    No .exe do PyInstaller, a cópia nova NÃO pode herdar as variáveis da atual: senão ela tenta
+    usar a pasta temporária _MEIxxxx desta, que é apagada quando esta fecha ("init.tcl")."""
+    alvo = [exe] if exe else [sys.executable, os.path.abspath(__file__)]
+    env = {k: v for k, v in os.environ.items()
+           if not (k.startswith("_PYI_") or k.startswith("_MEI") or k == "TCL_LIBRARY" or k == "TK_LIBRARY")}
+    env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    subprocess.Popen(alvo + ["--apos-atualizacao"], close_fds=True, env=env,
+                     creationflags=(0x00000008 | 0x00000200) if IS_WIN else 0)
+
+
 def atualizar_programa(fila, silencioso=True):
     """Baixa a versão mais nova e reinicia. Só funciona no .exe.
     Usa o VERSAO.txt do repositório e o link direto da release (sem a API do GitHub,
@@ -361,9 +374,15 @@ def atualizar_programa(fila, silencioso=True):
                     fila.put(("aviso", f"Versão {tag} ainda está sendo gerada. Tente em alguns minutos."))
                 return
             raise
-        fila.put(("aviso", f"Instalando versão {tag}…"))
         if len(dados) < 1_000_000:  # proteção contra download quebrado
             raise RuntimeError("download incompleto")
+        try:                        # confere a impressão digital publicada junto com a versão
+            esperado = baixar(url + ".sha256").decode().split()[0].lower()
+        except urllib.error.HTTPError:
+            esperado = None         # versões antigas não publicavam o .sha256
+        if esperado and hashlib.sha256(dados).hexdigest() != esperado:
+            raise RuntimeError("o arquivo baixado não confere (download corrompido)")
+        fila.put(("aviso", f"Instalando versão {tag}…"))
         exe = EXE_ATUAL[0]
         with open(exe + ".new", "wb") as f:
             f.write(dados)
@@ -469,10 +488,14 @@ class LogParser:
     RE_RECEBEU = re.compile(r"\] : (\S+) (?:has received|recebeu) (.+?)\.?\s*$")
     RE_VOCE = re.compile(r"\] : (?:You have received|Voc[eê] recebeu) (.+?)\.?\s*$")
     RE_COLCHETE = re.compile(r"\[(?:[^|\]]*\|)?([^\]]+)\]")
+    # "Fulano has joined/left the area" só aparece para OUTROS jogadores (grupo): o nível e as
+    # recompensas deles não podem ser confundidos com os do seu personagem
+    RE_OUTRO = re.compile(r"\] : (\S+) (?:has (?:joined|left) the area|(?:entrou n|saiu d)a [aá]rea)")
 
     def __init__(self, padroes):
         self.re_entrada = [re.compile(p) for p in padroes]
         self.pid = None
+        self.outros = set()
 
     def feed(self, linha):
         evs = []
@@ -493,8 +516,14 @@ class LogParser:
         if m:
             nome = m.group(1).strip()
             return evs + ([] if self.RE_IGNORAR.match(nome) else [("zona", nome)])
+        m = self.RE_OUTRO.search(linha)
+        if m:
+            self.outros.add(m.group(1))
+            return evs
         m = self.RE_NIVEL.search(linha)
         if m:
+            if m.group(1) in self.outros:
+                return evs
             return evs + [("personagem", m.group(1)),
                           ("nivel", m.group(1), int(m.group(3)), m.group(2))]
         m = self.RE_VOCE.search(linha)          # antes do RE_RECEBEU ("Você recebeu")
@@ -502,6 +531,8 @@ class LogParser:
             return evs + [("recompensa", self.RE_COLCHETE.sub(r"\1", m.group(1)), ts)]
         m = self.RE_RECEBEU.search(linha)
         if m:
+            if m.group(1) in self.outros:
+                return evs
             return evs + [("personagem", m.group(1)),
                           ("recompensa", self.RE_COLCHETE.sub(r"\1", m.group(2)), ts)]
         for r in self.re_entrada:
@@ -1522,9 +1553,7 @@ def rodar():
         elif nome == "tamanho":
             cfg["escala"] = args[0]
             salvar_config(cfg)
-            alvo = [EXE_ATUAL[0]] if CONGELADO else [sys.executable, os.path.abspath(__file__)]
-            subprocess.Popen(alvo + ["--apos-atualizacao"], close_fds=True,
-                             creationflags=(0x00000008 | 0x00000200) if IS_WIN else 0)
+            reabrir(EXE_ATUAL[0] if CONGELADO else None)
             sair()
         elif nome == "autostart":
             iniciar_com_windows(not iniciar_com_windows())
@@ -1591,8 +1620,7 @@ def rodar():
                     dados.recarregar()
                     mudou = True
                 elif tipo == "reiniciar":
-                    subprocess.Popen([ev[1], "--apos-atualizacao"], close_fds=True,
-                                     creationflags=0x00000008 | 0x00000200)
+                    reabrir(ev[1])
                     sair()
                     return
                 elif tipo == "atalho":
